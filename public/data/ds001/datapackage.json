@@ -706,7 +706,7 @@
       "name": "national_2026-12",
       "path": "national/2026-12.parquet",
       "format": "parquet",
-      "bytes": 2453,
+      "bytes": 3082,
       "description": "National half-hourly intensity: forecast, actual (where published) and index.",
       "partition": "2026-12",
       "schema": {
@@ -2182,7 +2182,7 @@
       "name": "regional_2026-12",
       "path": "regional/2026-12.parquet",
       "format": "parquet",
-      "bytes": 16257,
+      "bytes": 25413,
       "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
       "partition": "2026-12",
       "schema": {
@@ -2255,24 +2255,24 @@
       }
     }
   ],
-  "updated": "2026-12-02T06:37:21Z",
+  "updated": "2026-12-03T06:38:34Z",
   "checks": {
     "national": {
       "files": 20,
-      "rows": 149918,
+      "rows": 149966,
       "forecast_nulls": 43,
       "first": "2018-05-10T23:30:00+00:00",
-      "last": "2026-12-01T23:30:00+00:00",
+      "last": "2026-12-02T23:30:00+00:00",
       "period_gaps": 5
     },
     "regional": {
       "files": 20,
-      "rows": 2674422,
+      "rows": 2675286,
       "forecast_nulls": 0,
       "first": "2018-05-10T23:30:00+00:00",
-      "last": "2026-12-01T23:30:00+00:00",
+      "last": "2026-12-02T23:30:00+00:00",
       "period_gaps": 14
     },
-    "commit": "84e6c07"
+    "commit": "aa6ea6a"
   }
 }
