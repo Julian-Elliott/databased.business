@@ -1,3 +1,7 @@
+run 2026-12-14T06:42:17Z · commit e47e73c · backfill 2026-12-01→2026-12-14
+national: {'files': 20, 'rows': 150494, 'forecast_nulls': 43, 'first': '2018-05-10T23:30:00+00:00', 'last': '2026-12-13T23:30:00+00:00', 'period_gaps': 5}
+regional: {'files': 20, 'rows': 2684790, 'forecast_nulls': 0, 'first': '2018-05-10T23:30:00+00:00', 'last': '2026-12-13T23:30:00+00:00', 'period_gaps': 14}
+---
 run 2026-12-13T06:29:43Z · commit e977e3e · backfill 2026-12-01→2026-12-13
 national: {'files': 20, 'rows': 150446, 'forecast_nulls': 43, 'first': '2018-05-10T23:30:00+00:00', 'last': '2026-12-12T23:30:00+00:00', 'period_gaps': 5}
 regional: {'files': 20, 'rows': 2683926, 'forecast_nulls': 0, 'first': '2018-05-10T23:30:00+00:00', 'last': '2026-12-12T23:30:00+00:00', 'period_gaps': 14}
