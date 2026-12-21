@@ -706,7 +706,7 @@
       "name": "national_2026-12",
       "path": "national/2026-12.parquet",
       "format": "parquet",
-      "bytes": 11940,
+      "bytes": 11943,
       "description": "National half-hourly intensity: forecast, actual (where published) and index.",
       "partition": "2026-12",
       "schema": {
@@ -2255,7 +2255,7 @@
       }
     }
   ],
-  "updated": "2026-12-20T06:23:12Z",
+  "updated": "2026-12-21T06:31:59Z",
   "checks": {
     "national": {
       "files": 20,
@@ -2273,6 +2273,6 @@
       "last": "2026-12-19T17:30:00+00:00",
       "period_gaps": 14
     },
-    "commit": "7c3c78f"
+    "commit": "ebc3077"
   }
 }
