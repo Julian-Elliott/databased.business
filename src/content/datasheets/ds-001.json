@@ -2,46 +2,56 @@
   "id": "ds-001",
   "order": 1,
   "title": "GB electricity carbon intensity",
-  "summary": "Half-hourly carbon intensity of electricity for Great Britain and its seventeen distribution regions, with the forecast generation mix. Republished from NESO’s Carbon Intensity API as flat files you can query without an API key.",
+  "summary": "Half-hourly carbon intensity of electricity for Great Britain, its fourteen distribution regions, and England, Scotland and Wales, with the forecast generation mix. NESO’s Carbon Intensity API, as flat files.",
   "status": "released",
-  "revision": "2026-10-01",
+  "revision": "2026-12-22",
   "licence": "CC BY 4.0 · attribute NESO",
   "source": "NESO Carbon Intensity API",
   "sourceUrl": "https://api.carbonintensity.org.uk",
-  "coverage": "May 2018 → yesterday · national + 17 regions",
+  "coverage": "May 2018 → the latest run · national + 18 regions",
   "cadence": "30 minutes (settlement periods, UTC)",
   "units": "gCO₂ per kWh delivered",
   "formats": "Parquet · datapackage.json · CSV from the explorer",
-  "refresh": "daily 06:15 UTC · scripts/fetch_neso.py",
+  "refresh": "daily, 06:15 UTC · stops if a check fails",
   "dataDir": "/data/ds001/",
   "curves": true,
+  "claims": ["timing", "south-wales", "cleaner-then-flat", "provisional", "labels-move", "forecast-error"],
+  "checks": true,
+  "files": ["national", "regional", "south_wales", "revisions"],
   "kv": [["Period", "May 2018 →"], ["Cadence", "30 min"], ["Licence", "CC BY 4.0"]],
   "schema": [
-    {"field": "from, to", "type": "timestamp (UTC)", "description": "Start and end of the 30-minute settlement period, ISO 8601."},
-    {"field": "intensity_forecast", "type": "int", "description": "Forecast intensity, gCO₂/kWh."},
-    {"field": "intensity_actual", "type": "int · nullable", "description": "Measured intensity. National file only; null for every regional row."},
+    {"field": "from, to", "type": "timestamp (UTC)", "description": "Start and end of the half-hour settlement period."},
+    {"field": "intensity_forecast", "type": "int · nullable", "description": "NESO’s forecast, gCO₂/kWh. How far ahead it was made isn’t recorded."},
+    {"field": "intensity_actual", "type": "int · nullable", "description": "NESO’s estimated actual, gCO₂/kWh. National files only; the regional files don’t have this column."},
     {"field": "intensity_index", "type": "enum", "description": "NESO band: very low · low · moderate · high · very high."},
-    {"field": "regionid, shortname, dnoregion", "type": "int · text", "description": "Regional file only. 1–17; e.g. 7 = South Wales, WPD South Wales."},
-    {"field": "mix_biomass … mix_wind", "type": "float (%)", "description": "Regional file only. Forecast generation share for nine fuels: biomass, coal, imports, gas, nuclear, other, hydro, solar, wind."}
+    {"field": "regionid, shortname, dnoregion", "type": "int · text", "description": "Regional files only. 1–14 are distribution regions (7 = South Wales), 15 England, 16 Scotland, 17 Wales, 18 GB."},
+    {"field": "mix_biomass … mix_wind", "type": "float (%)", "description": "Regional files only. Forecast share of generation for nine fuels: biomass, coal, imports, gas, nuclear, other, hydro, solar, wind."},
+    {"field": "field, before, before_seen, after, after_seen", "type": "text · int · timestamp", "description": "revisions.parquet only. What NESO changed, and the DS-001 releases that carried the old value and the new one."}
   ],
   "limits": [
-    ["Regional values are forecasts", "There is no measured regional intensity. Do not describe a regional figure as observed."],
-    ["Model output, not metered emissions", "NESO estimates intensity from the generation mix. A number here is a modelled estimate with its own error: on 29 Sep 2026 the national forecast missed the measured value by 12 g/kWh on average."],
-    ["Index bands change", "NESO revises what counts as “low”. Treat the numbers as the stable field and the labels as commentary."],
+    ["Regional values are forecasts", "NESO publishes no regional actuals. Do not describe a regional figure as observed."],
+    ["“Actual” is an estimate", "NESO calls it the estimated actual. It comes from the generation mix, not from metered emissions, and it can change for about a day after it’s first published."],
+    ["Don’t add up the regions", "England, Scotland, Wales and GB (15–18) repeat regions 1–14. GB’s regional forecast isn’t the same number as the national forecast either."],
+    ["Some values are impossible", "A few readings can’t be right. They’re left as served and counted under Checks. Filter national values with BETWEEN 1 AND 600 before averaging."],
+    ["Index bands change", "NESO lowers what counts as “low” every January. Treat the numbers as the stable field and the labels as commentary."],
+    ["Region names change", "Region 6 was “North Wales and Merseyside” until April 2020 and “North Wales & Merseyside” since. Join on regionid."],
+    ["Missing half-hours stay missing", "Nothing is interpolated. Holes are listed in gaps.json, and NESO is asked for them again every 30 days."],
     ["Average, not marginal", "This is the average intensity of everything generating. The emissions caused by adding a load depend on the marginal plant, usually gas, and are not in this dataset."],
     ["Grid, not house", "Nothing in this dataset says what any building actually consumed or when."]
   ],
-  "query": "SELECT date_trunc('hour', \"from\") AS hour,\n       round(avg(intensity_forecast)) AS g_per_kwh\nFROM   sample\nWHERE  region = 'sw' AND day = '2026-09-29'\nGROUP BY 1 ORDER BY 2 LIMIT 3;",
-  "queryNote": "Runs in your browser with DuckDB-WASM against the files listed in datapackage.json; nothing is sent to a server. Until the first pipeline run the tables are the sample days; afterwards the yearly and monthly partitions are registered too.",
+  "query": "SELECT year(\"from\") AS year,\n       round(avg(intensity_actual)) AS g_per_kwh\nFROM   national\nWHERE  intensity_actual BETWEEN 1 AND 600\nGROUP  BY 1 ORDER BY 1;",
+  "queryNote": "Runs in your browser with DuckDB-WASM, and your query never leaves it. Only the tables a query names are downloaded.",
   "provenance": [
-    ["Fetched", "scripts/fetch_neso.py · GitHub Actions, daily · commit recorded in checks.log"],
-    ["Endpoints", "/intensity/{from}/{to} · /regional/intensity/{from}/{to} · 14-day windows"],
+    ["Built by", "scripts/fetch_neso.py · GitHub Actions, daily"],
+    ["Endpoints", "/intensity/{from}/{to} · /regional/intensity/{from}/{to} · 7-day requests, split at New Year because NESO cuts off any that cross it"],
     ["Transform", "Flattened JSON → one row per period; generation mix pivoted to columns. Values as served."],
-    ["Checks", "Row counts, missing periods, nulls, value ranges; results in checks.log and on this page."]
+    ["Checks", "scripts/ds001_tests.toml · run on every release · a failed check stops it"]
   ],
   "revisions": [
-    ["2026-10-01", "v1 · first release: sample days (29–30 Sep 2026, South Wales and GB) and 12 months of national daily means; full partitions arrive with the first scheduled fetch."],
-    ["[date]", "[next change, and what it breaks]"]
+    ["2026-12-22", "v1.1 · I checked v1 against its own datasheet and fixed what failed. Wrong: “seventeen distribution regions” (the files hold eighteen regions, fourteen of them distribution), and checks “on this page” that weren’t. Missing: 1,104 regional half-hours after New Years, lost by this pipeline, not by NESO; v1.1 fetches them again. New: checks that can stop a release, claims tested on every one, a log of NESO’s revisions, and South Wales as its own files. No column changed, so nothing breaks."],
+    ["2026-10-01", "v1 · first release: sample days (29–30 Sep 2026, South Wales and GB) and 12 months of national daily means; full partitions arrived with the first scheduled fetch."]
   ],
-  "usedIn": [{"label": "Notebook sheet 02 · The grid, one Monday", "href": "https://julian-elliott.github.io/#sheet-02"}]
+  "usedIn": [
+    {"label": "Notebook sheet 02 · The grid, one Tuesday", "href": "https://julian-elliott.github.io/#sheet-02"}
+  ]
 }

@@ -1,40 +1,61 @@
 #!/usr/bin/env python3
-"""DS-001 pipeline: fetch NESO carbon intensity (national + 17 regions with generation mix) and write
-Parquet partitions, a Frictionless datapackage.json, a checks log and the summary the datasheet reads.
+"""DS-001 pipeline, step 1 of 2: build the release from NESO's Carbon Intensity API.
 
-  Backfill (first run, ~880 API calls, 7-day windows):   python3 scripts/fetch_neso.py --out public/data/ds001
-  Daily (refetch the last 3 days, rewrite this month):     python3 scripts/fetch_neso.py --out public/data/ds001 --daily
+  python3 scripts/fetch_neso.py                    resume: refetch the last 31 days, fill holes, write the manifest
+  python3 scripts/fetch_neso.py --since 2018-05-11 full backfill (about 900 API calls)
 
-Partitions (small files, git-friendly, DuckDB-WASM friendly):
-  national/YYYY.parquet     past years              regional/YYYY.parquet
-  national/YYYY-MM.parquet  months of this year     regional/YYYY-MM.parquet
-The seed files written by build_sample.py (sample_days.parquet, national_daily_means.parquet) are kept.
+Step 2 is scripts/check_ds001.py, which decides whether the result may be published.
 
-Source: NESO Carbon Intensity API, https://api.carbonintensity.org.uk, licence CC BY 4.0 (attribute NESO).
-Raw responses are never stored; only the flattened rows.
+Files written under --out:
+  national/     one row per half-hour: forecast, NESO's estimated actual, index band
+  regional/     one row per region per half-hour: forecast, index band, generation mix, 18 regions
+  south_wales/  the region 7 rows of regional/, which is all DS-002 needs
+  revisions.parquet  national values NESO changed after DS-001 published them (see revisions.py)
+  gaps.json     half-hours NESO doesn't have, and when it was last asked
+  datapackage.json
+
+Past years are one file each (2025.parquet). The current year is one file a month (2026-12.parquet), folded
+into a yearly file on the first run of the next year.
+
+Source: NESO Carbon Intensity API, https://api.carbonintensity.org.uk, CC BY 4.0. Raw responses are never stored.
 """
-import argparse, datetime as dt, json, pathlib, subprocess, sys, time, urllib.request
+import argparse, collections, datetime as dt, hashlib, json, pathlib, sys, time, urllib.request
 import pyarrow as pa, pyarrow.parquet as pq
+import revisions
 
 API = "https://api.carbonintensity.org.uk"
+UTC = dt.timezone.utc
+HALF_HOUR = dt.timedelta(minutes=30)
+FIRST = dt.datetime(2018, 5, 11, tzinfo=UTC)  # earliest day the API serves
+WINDOW = dt.timedelta(days=7)     # the regional endpoint rejects 14-day requests
+LOOKBACK = dt.timedelta(days=31)  # refetched every run, so late and revised values are picked up
+RECHECK = dt.timedelta(days=30)   # how long to wait before asking NESO about the same hole again
+SOUTH_WALES = 7
 FUELS = ["biomass", "coal", "imports", "gas", "nuclear", "other", "hydro", "solar", "wind"]
-WINDOW = dt.timedelta(days=7)  # the regional endpoint rejects 14-day windows; 7 works for both
-FIRST_DAY = dt.date(2018, 5, 11)  # earliest period the API serves
 
-NATIONAL_SCHEMA = pa.schema([
-    ("from", pa.timestamp("s", tz="UTC")), ("to", pa.timestamp("s", tz="UTC")),
-    ("intensity_forecast", pa.int32()), ("intensity_actual", pa.int32()), ("intensity_index", pa.string()),
-])
-REGIONAL_SCHEMA = pa.schema([
-    ("from", pa.timestamp("s", tz="UTC")), ("to", pa.timestamp("s", tz="UTC")),
-    ("regionid", pa.int16()), ("shortname", pa.string()), ("dnoregion", pa.string()),
-    ("intensity_forecast", pa.int32()), ("intensity_index", pa.string()),
-] + [(f"mix_{f}", pa.float32()) for f in FUELS])
+STAMP = pa.timestamp("s", tz="UTC")
+MIX = [(f"mix_{f}", pa.float32()) for f in FUELS]
+SCHEMAS = {
+    "national": pa.schema([("from", STAMP), ("to", STAMP), ("intensity_forecast", pa.int32()),
+                           ("intensity_actual", pa.int32()), ("intensity_index", pa.string())]),
+    "regional": pa.schema([("from", STAMP), ("to", STAMP), ("regionid", pa.int16()), ("shortname", pa.string()),
+                           ("dnoregion", pa.string()), ("intensity_forecast", pa.int32()),
+                           ("intensity_index", pa.string())] + MIX),
+    "south_wales": pa.schema([("from", STAMP), ("to", STAMP), ("intensity_forecast", pa.int32()),
+                              ("intensity_index", pa.string())] + MIX),
+}
+FETCHED = ("national", "regional")  # south_wales is derived, never fetched
 
 
 def log(msg):
     print(msg, file=sys.stderr, flush=True)
 
+
+def utcnow():
+    return dt.datetime.now(UTC)
+
+
+# ---------- NESO ----------
 
 def get(url, tries=5):
     for i in range(tries):
@@ -49,175 +70,242 @@ def get(url, tries=5):
     raise RuntimeError(f"gave up on {url}")
 
 
-def ts(s):
-    return dt.datetime.strptime(s, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
+def windows(a, b):
+    """Requests that cover [a, b): at most 7 days each, never crossing 1 January.
+
+    A regional request that crosses New Year comes back cut off at 23:00 on 31 December, with no error. Release v1
+    lost 1,104 half-hours that way. Only a request starting at 00:00 on 1 January returns the 23:30 before it, so
+    this runs half an hour past b to be sure of getting one. Callers drop what they didn't ask for.
+    """
+    b += HALF_HOUR
+    while a < b:
+        end = min(a + WINDOW, b, dt.datetime(a.year + 1, 1, 1, tzinfo=UTC))
+        yield a, end
+        a = end
 
 
-def fetch_window(a, b):
-    """Return (national_rows, regional_rows) for [a, b)."""
-    fa, fb = f"{a.isoformat()}T00:00Z", f"{b.isoformat()}T00:00Z"
-    nat = get(f"{API}/intensity/{fa}/{fb}").get("data", [])
+def stamp(s):
+    return dt.datetime.strptime(s, "%Y-%m-%dT%H:%MZ").replace(tzinfo=UTC)
+
+
+def fetch(kind, a, b):
+    """Rows for [a, b), plus the half-hour just before a, which the API always includes."""
+    span = f"{a:%Y-%m-%dT%H:%MZ}/{b:%Y-%m-%dT%H:%MZ}"
+    path = "intensity" if kind == "national" else "regional/intensity"
+    periods = get(f"{API}/{path}/{span}").get("data", [])
     time.sleep(0.4)
-    reg = get(f"{API}/regional/intensity/{fa}/{fb}").get("data", [])
-    time.sleep(0.4)
-    nrows, rrows = [], []
-    for p in nat:
-        i = p.get("intensity", {})
-        nrows.append({"from": ts(p["from"]), "to": ts(p["to"]), "intensity_forecast": i.get("forecast"),
-                      "intensity_actual": i.get("actual"), "intensity_index": i.get("index")})
-    for p in reg:
-        f, t = ts(p["from"]), ts(p["to"])
+    rows = []
+    for p in periods:
+        base = {"from": stamp(p["from"]), "to": stamp(p["to"])}
+        if kind == "national":
+            i = p.get("intensity", {})
+            rows.append({**base, "intensity_forecast": i.get("forecast"), "intensity_actual": i.get("actual"),
+                         "intensity_index": i.get("index")})
+            continue
         for r in p.get("regions", []):
             mix = {f"mix_{m['fuel']}": float(m["perc"]) for m in r.get("generationmix", []) if m.get("fuel") in FUELS}
-            rrows.append({"from": f, "to": t, "regionid": r["regionid"], "shortname": r.get("shortname"), "dnoregion": r.get("dnoregion"),
-                          "intensity_forecast": r.get("intensity", {}).get("forecast"), "intensity_index": r.get("intensity", {}).get("index"),
-                          **{f"mix_{x}": mix.get(f"mix_{x}") for x in FUELS}})
-    return nrows, rrows
+            rows.append({**base, "regionid": r["regionid"], "shortname": r.get("shortname"), "dnoregion": r.get("dnoregion"),
+                         "intensity_forecast": r.get("intensity", {}).get("forecast"),
+                         "intensity_index": r.get("intensity", {}).get("index"),
+                         **{f"mix_{f}": mix.get(f"mix_{f}") for f in FUELS}})
+    return rows
 
 
-def partition_key(d, today):
-    return d.strftime("%Y-%m") if d.year == today.year else d.strftime("%Y")
+# ---------- partitions ----------
+
+def partition(moment, year):
+    """The file a half-hour belongs in, given the current year."""
+    return f"{moment:%Y-%m}" if moment.year == year else f"{moment:%Y}"
 
 
-def write_partition(out, kind, key, rows, schema):
-    rows = sorted({(r["from"], r.get("regionid", 0)): r for r in rows}.values(), key=lambda r: (r["from"], r.get("regionid", 0)))
-    path = out / kind / f"{key}.parquet"
+def files(out, kind):
+    return sorted((out / kind).glob("*.parquet"))
+
+
+def read(path):
+    return pq.read_table(path).to_pylist() if path.exists() else []
+
+
+def row_key(r):
+    return r["from"], r.get("regionid", 0)
+
+
+def merge(old, new):
+    """New values win, but a value already published is never replaced by nothing."""
+    rows = {row_key(r): r for r in old}
+    for r in new:
+        held = rows.get(row_key(r), {})
+        rows[row_key(r)] = {c: held.get(c) if v is None else v for c, v in r.items()}
+    return [rows[k] for k in sorted(rows)]
+
+
+def write(path, rows, schema):
+    """Write only when something changed, so a quiet day doesn't rewrite files."""
+    table = pa.Table.from_pylist(rows, schema=schema)
+    if path.exists() and pq.read_table(path).cast(schema).equals(table):  # Parquet stores seconds as milliseconds
+        return False
     path.parent.mkdir(parents=True, exist_ok=True)
-    pq.write_table(pa.Table.from_pylist(rows, schema=schema), path, compression="zstd")
-    return path, len(rows)
+    pq.write_table(table, path, compression="zstd")
+    log(f"  wrote {path.parent.name}/{path.name}: {table.num_rows} rows")
+    return True
 
 
-def read_partition(out, kind, key):
-    path = out / kind / f"{key}.parquet"
-    if not path.exists():
-        return []
-    return pq.read_table(path).to_pylist()
+def store(out, kind, rows, year):
+    by_file = collections.defaultdict(list)
+    for r in rows:
+        by_file[partition(r["from"], year)].append(r)
+    for name, part in sorted(by_file.items()):
+        path = out / kind / f"{name}.parquet"
+        write(path, merge(read(path), part), SCHEMAS[kind])
 
 
-def checks_for(out, kind):
-    """Row counts, gaps and nulls across every partition of a kind."""
-    files = sorted((out / kind).glob("*.parquet")) if (out / kind).exists() else []
-    total, nulls, first, last, gaps = 0, 0, None, None, 0
-    prev = None
-    for f in files:
-        t = pq.read_table(f, columns=["from", "intensity_forecast"])
-        total += t.num_rows
-        nulls += t.column("intensity_forecast").null_count
-        froms = sorted(set(t.column("from").to_pylist()))
-        if froms:
-            first = froms[0] if first is None else min(first, froms[0])
-            last = froms[-1] if last is None else max(last, froms[-1])
-            for x in froms:
-                if prev is not None and (x - prev) > dt.timedelta(minutes=30):
-                    gaps += 1
-                prev = x
-    return {"files": len(files), "rows": total, "forecast_nulls": nulls, "first": first.isoformat() if first else None,
-            "last": last.isoformat() if last else None, "period_gaps": gaps}
+def roll_up(out, year):
+    """Fold past years' monthly files into one yearly file. Safe to run twice, or after a crash halfway."""
+    for kind in FETCHED:
+        months = collections.defaultdict(list)
+        for f in files(out, kind):
+            if "-" in f.stem and int(f.stem[:4]) < year:
+                months[f.stem[:4]].append(f)
+        for past, parts in months.items():
+            path = out / kind / f"{past}.parquet"
+            log(f"rolling up {kind} {past} from {len(parts)} monthly files")
+            write(path, merge(read(path), [r for f in parts for r in read(f)]), SCHEMAS[kind])
+            for f in parts:
+                f.unlink()
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="public/data/ds001")
-    ap.add_argument("--since", default=FIRST_DAY.isoformat())
-    ap.add_argument("--until", default=None, help="exclusive; default: today UTC (so yesterday is the last full day)")
-    ap.add_argument("--daily", action="store_true", help="refetch only the last 3 days into the current partition")
-    args = ap.parse_args()
+def derive_south_wales(out):
+    """Keep south_wales/ an exact copy of the region 7 rows in regional/."""
+    wanted = set()
+    for f in files(out, "regional"):
+        table = pq.read_table(f, filters=[("regionid", "=", SOUTH_WALES)])
+        path = out / "south_wales" / f.name
+        write(path, table.select(SCHEMAS["south_wales"].names).to_pylist(), SCHEMAS["south_wales"])
+        wanted.add(path)
+    for f in set(files(out, "south_wales")) - wanted:
+        f.unlink()
 
-    out = pathlib.Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    today = dt.datetime.now(dt.timezone.utc).date()
-    until = dt.date.fromisoformat(args.until) if args.until else today
-    since = max(FIRST_DAY, until - dt.timedelta(days=3)) if args.daily else dt.date.fromisoformat(args.since)
-    if not args.daily and (out / "national").exists() and any((out / "national").glob("*.parquet")):
-        # partitions exist: resume from the last month we hold, rather than refetching eight years
-        keys = sorted(p.stem for p in (out / "national").glob("*.parquet"))
-        last = keys[-1]
-        since = dt.date(int(last[:4]), int(last[5:7]) if len(last) > 4 else 1, 1)
-        log(f"resuming from {since} (last partition {last})")
 
-    log(f"DS-001 fetch {since} → {until} ({'daily' if args.daily else 'backfill'})")
-    nat_buf, reg_buf, cur_key = [], [], None
-    written = []
-    a = since
-    # seed the current partition with what we already hold so daily runs merge instead of replace
-    def flush(key):
-        nonlocal nat_buf, reg_buf
-        if key is None:
-            return
-        n_old = read_partition(out, "national", key)
-        r_old = read_partition(out, "regional", key)
-        p1, c1 = write_partition(out, "national", key, n_old + nat_buf, NATIONAL_SCHEMA)
-        p2, c2 = write_partition(out, "regional", key, r_old + reg_buf, REGIONAL_SCHEMA)
-        written.append((key, c1, c2))
-        log(f"  wrote {p1.name}: {c1} national rows, {c2} regional rows")
-        nat_buf, reg_buf = [], []
+# ---------- fetching ----------
 
+def held_periods(out, kind):
+    return sorted({t for f in files(out, kind) for t in pq.read_table(f, columns=["from"]).column("from").to_pylist()})
+
+
+def refresh(out, since, until, year):
+    """Fetch [since, until) in both kinds. Progress is kept if a request fails; the next run resumes."""
+    held = {kind: [] for kind in FETCHED}
     try:
-        while a < until:
-            b = min(a + WINDOW, until)
-            key = partition_key(a, today)
-            if cur_key is not None and key != cur_key:
-                flush(cur_key)
-            cur_key = key
-            nrows, rrows = fetch_window(a, b)
-            # the API includes the period containing `from`, so a window can hold a row from the previous
-            # partition; route rows by their own timestamp (write_partition de-duplicates on merge)
-            for r in nrows:
-                k = partition_key(r["from"].date(), today)
-                if k != cur_key:
-                    flush(cur_key); cur_key = k
-                nat_buf.append(r)
-            for r in rrows:
-                k = partition_key(r["from"].date(), today)
-                if k != cur_key:
-                    flush(cur_key); cur_key = k
-                reg_buf.append(r)
-            log(f"{a} → {b}: {len(nrows)} national, {len(rrows)} regional rows")
-            a = b
+        for a, b in windows(since, until):
+            for kind in FETCHED:
+                rows = fetch(kind, a, b)
+                held[kind] += [r for r in rows if FIRST - HALF_HOUR <= r["from"] < until]
+                log(f"{a:%Y-%m-%d} → {b:%Y-%m-%d} {kind}: {len(rows)} rows")
+            if (b.month, b.day) == (1, 1):  # one year in memory at a time
+                for kind in FETCHED:
+                    store(out, kind, held[kind], year)
+                    held[kind] = []
     finally:
-        flush(cur_key)  # keep partial progress on failure; the next run resumes from the last partition
+        for kind in FETCHED:
+            store(out, kind, held[kind], year)
 
-    # ---- checks, summary, manifest ----
-    nat = checks_for(out, "national")
-    reg = checks_for(out, "regional")
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "n/a"
-    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    lines = [f"run {now} · commit {commit} · {'daily' if args.daily else 'backfill'} {since}→{until}",
-             f"national: {nat}", f"regional: {reg}"]
-    prev = (out / "checks.log").read_text() if (out / "checks.log").exists() else ""
-    (out / "checks.log").write_text("\n".join(lines) + "\n" + ("---\n" + prev if prev else ""))
 
-    # summary.json: last 365 daily means (national, actual where present else forecast) + latest full day for region 7 and national
-    summ_path = out / "summary.json"
-    summary = json.loads(summ_path.read_text()) if summ_path.exists() else {}
-    files = sorted((out / "national").glob("*.parquet"))
-    daily = {}
-    for f in files[-3:]:  # the last three partitions cover well over a year
-        for r in pq.read_table(f).to_pylist():
-            d = r["from"].date().isoformat()
-            v = r["intensity_actual"] if r["intensity_actual"] is not None else r["intensity_forecast"]
-            if v is not None:
-                daily.setdefault(d, []).append(v)
-    days = sorted(daily)[-365:]
-    summary["daily"] = [{"d": d, "v": round(sum(daily[d]) / len(daily[d]))} for d in days if len(daily[d]) >= 40]
-    summary["built"] = now
-    summ_path.write_text(json.dumps(summary, separators=(",", ":")))
+def find_gaps(periods):
+    """Holes as (first missing half-hour, first half-hour held again)."""
+    return [(p + HALF_HOUR, q) for p, q in zip(periods, periods[1:]) if q - p > HALF_HOUR]
 
-    dp_path = out / "datapackage.json"
-    dp = json.loads(dp_path.read_text()) if dp_path.exists() else {"name": "ds-001-gb-electricity-carbon-intensity", "resources": []}
-    keep = [r for r in dp.get("resources", []) if not r["path"].startswith(("national/", "regional/"))]
-    part_res = []
-    for kind, schema, desc in (("national", NATIONAL_SCHEMA, "National half-hourly intensity: forecast, actual (where published) and index."),
-                               ("regional", REGIONAL_SCHEMA, "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.")):
-        for f in sorted((out / kind).glob("*.parquet")):
-            part_res.append({"name": f"{kind}_{f.stem}", "path": f"{kind}/{f.name}", "format": "parquet", "bytes": f.stat().st_size,
-                             "description": desc, "partition": f.stem,
-                             "schema": {"fields": [{"name": n, "type": str(schema.field(n).type)} for n in schema.names]}})
-    dp["resources"] = keep + part_res
-    dp["updated"] = now
-    dp["checks"] = {"national": nat, "regional": reg, "commit": commit}
-    dp_path.write_text(json.dumps(dp, indent=2, default=str))
-    log(f"done: {len(part_res)} partitions listed; {nat['rows']} national rows, {reg['rows']} regional rows")
+
+def repair(out, now):
+    """Ask NESO again for every hole. Fill what it has; record what it doesn't, with the date it was asked."""
+    path = out / "gaps.json"
+    known = json.loads(path.read_text()) if path.exists() else {}
+    result = {}
+    for kind in FETCHED:
+        asked = {(g["from"], g["to"]): g["asked"] for g in known.get(kind, [])}
+        for a, b in find_gaps(held_periods(out, kind)):
+            last = asked.get((a.isoformat(), b.isoformat()))
+            if last and now.date() - dt.date.fromisoformat(last) < RECHECK:
+                continue
+            found = [r for wa, wb in windows(a, b) for r in fetch(kind, wa, wb) if a <= r["from"] < b]
+            log(f"hole in {kind} {a:%Y-%m-%d %H:%M} → {b:%Y-%m-%d %H:%M}: NESO returned {len(found)} rows")
+            store(out, kind, found, now.year)
+            asked[(a.isoformat(), b.isoformat())] = None  # re-dated below if any of it is still missing
+        result[kind] = []
+        for a, b in find_gaps(held_periods(out, kind)):
+            last = asked.get((a.isoformat(), b.isoformat()))
+            result[kind].append({"from": a.isoformat(), "to": b.isoformat(), "half_hours": int((b - a) / HALF_HOUR),
+                                 "asked": last or now.date().isoformat()})
+    path.write_text(json.dumps(result, indent=1) + "\n")
+
+
+# ---------- manifest ----------
+
+FIELD_TYPES = {"timestamp[s, tz=UTC]": "datetime", "int32": "integer", "int16": "integer", "string": "string", "float": "number"}
+FIELD_NOTES = {
+    "from": "Start of the half-hour, UTC", "to": "End of the half-hour, UTC",
+    "intensity_forecast": "NESO forecast, gCO2/kWh, as served",
+    "intensity_actual": "NESO's estimated actual, gCO2/kWh, as served; null where not published",
+    "intensity_index": "NESO band; the thresholds change each year",
+    "regionid": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB", "shortname": "Region name; changes over time, so join on regionid",
+    "dnoregion": "Network operator's name for the region",
+    "field": "Which value changed", "before": "gCO2/kWh, as first published", "before_seen": "Release that last carried the old value, UTC",
+    "after": "gCO2/kWh, after the change", "after_seen": "Release that first carried the new value, UTC",
+}
+DESCRIPTIONS = {
+    "national": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
+    "regional": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
+    "south_wales": "Region 7 of the regional files, without the region columns. This is DS-002.",
+    "revisions": "National values NESO changed after DS-001 first published them.",
+}
+
+
+def describe(path, name, kind, schema):
+    return {"name": name, "path": str(path), "format": "parquet", "mediatype": "application/vnd.apache.parquet",
+            "description": DESCRIPTIONS[kind], "schema": {"fields": [
+                {"name": f.name, "type": FIELD_TYPES[str(f.type)],
+                 "description": FIELD_NOTES.get(f.name, f"Share of generation from {f.name[4:]}, percent")} for f in schema]}}
+
+
+def write_manifest(out, now):
+    path = out / "datapackage.json"
+    dp = json.loads(path.read_text()) if path.exists() else {"name": "ds-001-gb-electricity-carbon-intensity"}
+    ours = tuple(f"{k}/" for k in SCHEMAS)
+    kept = [r for r in dp.get("resources", []) if not r["path"].startswith(ours) and r["name"] != "revisions"]
+    built = [describe(f"{kind}/{f.name}", f"{kind}_{f.stem}", kind, schema) for kind, schema in SCHEMAS.items() for f in files(out, kind)]
+    if (out / "revisions.parquet").exists():
+        built.append(describe("revisions.parquet", "revisions", "revisions", revisions.SCHEMA))
+    for r in kept + built:
+        f = out / r["path"]
+        r["bytes"] = f.stat().st_size
+        r["rows"] = pq.read_metadata(f).num_rows
+        r["hash"] = "sha256:" + hashlib.sha256(f.read_bytes()).hexdigest()
+    dp.pop("checks", None)  # results live in report.json
+    dp.update(version="1.1.0", updated=now.strftime("%Y-%m-%dT%H:%M:%SZ"), resources=kept + built)
+    path.write_text(json.dumps(dp, indent=2) + "\n")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("public/data/ds001"))
+    ap.add_argument("--since", help="YYYY-MM-DD; default: 31 days before the last half-hour held")
+    ap.add_argument("--offline", action="store_true", help="rebuild derived files and the manifest without calling NESO")
+    args = ap.parse_args(argv)
+    now, out = utcnow(), args.out
+    until = now.replace(hour=0, minute=0, second=0, microsecond=0)  # yesterday is the last full day
+
+    roll_up(out, now.year)
+    if not args.offline:
+        held = held_periods(out, "national")
+        if args.since:
+            since = dt.datetime.fromisoformat(args.since).replace(tzinfo=UTC)
+        else:
+            since = max(FIRST, held[-1].replace(hour=0, minute=0) - LOOKBACK) if held else FIRST
+        log(f"DS-001 fetch {since:%Y-%m-%d} → {until:%Y-%m-%d}")
+        refresh(out, since, until, now.year)
+        repair(out, now)
+    derive_south_wales(out)
+    revisions.update(out, now)
+    write_manifest(out, now)
 
 
 if __name__ == "__main__":

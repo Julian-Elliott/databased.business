@@ -1,0 +1,30 @@
+---
+// The results of scripts/check_ds001.py. A failed check never gets this far: it stops the release.
+import { checks, cost, day, gaps, moment, run } from '../lib/ds001';
+const passed = checks.filter((c) => c.status === 'pass').length;
+const holes = Object.entries(gaps).flatMap(([series, list]) => list.map((g) => ({ series, ...g }))).sort((a, b) => a.from.localeCompare(b.from));
+---
+<div class="sec" id="checks">Checks<span>{passed} passed · {checks.length - passed} known issues · {day(run)}</span></div>
+<table class="tbl small checks">
+  <thead><tr><th>Check</th><th>Result</th><th></th><th></th></tr></thead>
+  <tbody>
+    {checks.map((c) => (
+      <tr>
+        <td>{c.label}</td>
+        <td>{c.text}</td>
+        <td><span class={c.status === 'pass' ? 'chip ok' : 'chip warm'}>{c.status === 'pass' ? 'Pass' : 'Known issue'}</span></td>
+        <td>{c.sql && <a class="tog" href="#explore" data-sql={c.sql} aria-label={`Run the query for: ${c.label}`}>Run · {cost(c.sql)}</a>}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<p class="figcap">A failed check stops the release and the last good one stays up. Known issues are in what NESO serves: they’re published as they came, and counted here.</p>
+{holes.length > 0 && (
+  <details>
+    <summary class="mono">The missing half-hours, one by one</summary>
+    <table class="tbl small">
+      <thead><tr><th>Series</th><th>From</th><th>To</th><th>Half-hours</th><th>NESO had nothing on</th></tr></thead>
+      <tbody>{holes.map((h) => <tr><td>{h.series}</td><td class="c">{moment(h.from)}</td><td class="c">{moment(h.to)}</td><td class="c">{h.half_hours}</td><td class="c">{day(h.asked)}</td></tr>)}</tbody>
+    </table>
+  </details>
+)}

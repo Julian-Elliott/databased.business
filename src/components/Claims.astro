@@ -1,0 +1,20 @@
+---
+// What the data shows. Each claim is tested on every release, and its query runs in the reader's browser.
+import GapChart from './GapChart.astro';
+import { claims, cost, day, run } from '../lib/ds001';
+interface Props { ids: string[] }
+const shown = Astro.props.ids.map((id) => claims.find((c) => c.id === id)).filter((c) => c !== undefined);
+const held = shown.filter((c) => c.status === 'holds').length;
+---
+<div class="sec" id="claims">What it shows<span>{held} of {shown.length} held when tested on {day(run)}</span></div>
+{shown.map((c) => (
+  <section class="claim">
+    <div class="claim-h">
+      <h2 class="h2">{c.title}</h2>
+      <span class={c.status === 'holds' ? 'chip ok' : 'chip warm'}>{c.status === 'holds' ? 'Holds' : 'No longer holds'}</span>
+    </div>
+    <p>{c.text}</p>
+    {c.id === 'timing' && <GapChart rows={c.rows} fig="Fig. 1" />}
+    <div class="claim-f"><span class="figcap">{c.note}</span><a class="tog" href="#explore" data-sql={c.sql}>Run it · {cost(c.sql)}</a></div>
+  </section>
+))}
