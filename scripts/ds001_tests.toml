@@ -1,0 +1,350 @@
+# Every check DS-001 must pass, and every claim its datasheet makes, as queries.
+#
+# scripts/check_ds001.py runs them after each fetch and writes report.json, which the datasheet prints. The same
+# SQL runs in the reader's browser, so nothing here may rely on more than the tables the page offers:
+# national, regional, south_wales, revisions. Timestamps are UTC.
+#
+# [[check]]  sql returns one row with a true/false column "ok" and the values the text uses.
+#            blocks = true:  a failure stops the release and the last good one stays up.
+#            blocks = false: a known issue in what NESO serves. It's counted, printed and published.
+# [[claim]]  sql returns the evidence a reader sees. test reads it back as the table "result" and returns one row
+#            with a true/false column "holds". A claim that stops holding is marked as such on the page.
+
+# ---------- checks that stop a release ----------
+
+[[check]]
+id = "national-unique"
+label = "One national row per half-hour"
+text = "{rows:,} rows, {duplicates} duplicates"
+blocks = true
+sql = """
+SELECT count(*) AS rows,
+       count(*) - count(DISTINCT "from") AS duplicates,
+       duplicates = 0 AS ok
+FROM   national
+"""
+
+[[check]]
+id = "regional-unique"
+label = "One row per region per half-hour"
+text = "{rows:,} rows, {duplicates} duplicates"
+blocks = true
+sql = """
+SELECT count(*) AS rows,
+       count(*) - count(DISTINCT ("from", regionid)) AS duplicates,
+       duplicates = 0 AS ok
+FROM   regional
+"""
+
+[[check]]
+id = "regions-complete"
+label = "All 18 regions in every half-hour"
+text = "{half_hours:,} half-hours, {incomplete} incomplete"
+blocks = true
+sql = """
+WITH period AS (
+  SELECT "from", count(DISTINCT regionid) AS regions
+  FROM   regional GROUP BY 1
+)
+SELECT count(*) AS half_hours,
+       count(*) FILTER (regions <> 18) AS incomplete,
+       incomplete = 0 AS ok
+FROM   period
+"""
+
+[[check]]
+id = "half-hours"
+label = "Every period is a clean half-hour"
+text = "{odd} rows off the half-hour or the wrong length"
+blocks = true
+sql = """
+WITH t AS (
+  SELECT "from", "to" FROM national
+  UNION ALL
+  SELECT "from", "to" FROM regional
+)
+SELECT count(*) FILTER ("to" - "from" <> INTERVAL 30 MINUTE
+                        OR minute("from") NOT IN (0, 30)) AS odd,
+       odd = 0 AS ok
+FROM   t
+"""
+
+[[check]]
+id = "mix-adds-up"
+label = "Generation mix adds up to 100%"
+text = "every row between {low}% and {high}%"
+blocks = true
+sql = """
+WITH m AS (
+  SELECT mix_biomass + mix_coal + mix_imports + mix_gas + mix_nuclear
+       + mix_other + mix_hydro + mix_solar + mix_wind AS total
+  FROM   regional
+)
+SELECT round(min(total::DOUBLE), 1) AS low,
+       round(max(total::DOUBLE), 1) AS high,
+       low >= 99 AND high <= 101 AND count(*) = count(total) AS ok
+FROM   m
+"""
+
+[[check]]
+id = "south-wales-copy"
+label = "South Wales file matches region 7"
+text = "{rows:,} rows, {different} different"
+blocks = true
+sql = """
+SELECT count(s."from") AS rows,
+       count(*) FILTER (s."from" IS NULL OR r."from" IS NULL
+                        OR s.intensity_forecast <> r.intensity_forecast
+                        OR s.mix_gas <> r.mix_gas OR s.mix_wind <> r.mix_wind) AS different,
+       different = 0 AS ok
+FROM   south_wales s
+FULL   JOIN (SELECT * FROM regional WHERE regionid = 7) r ON r."from" = s."from"
+"""
+
+[[check]]
+id = "recent-values-sane"
+label = "Latest week isn’t corrupted"
+text = "{bad} of {rows} values from the last 7 days are impossible"
+blocks = true
+sql = """
+WITH w AS (
+  SELECT * FROM national
+  WHERE  "from" > (SELECT max("from") FROM national) - INTERVAL 7 DAY
+)
+SELECT count(*) AS rows,
+       count(*) FILTER (intensity_forecast NOT BETWEEN 1 AND 600
+                        OR intensity_actual NOT BETWEEN 1 AND 600) AS bad,
+       bad <= rows * 0.05 AS ok
+FROM   w
+"""
+
+# ---------- known issues: published, counted, printed ----------
+
+[[check]]
+id = "missing-half-hours"
+label = "Missing half-hours"
+text = "{national:,} national, {regional:,} regional"
+blocks = false
+sql = """
+WITH t AS (
+  SELECT 'national' AS series, "from" FROM national
+  UNION ALL
+  SELECT 'regional', "from" FROM regional WHERE regionid = 18
+), missing AS (
+  SELECT series, date_diff('minute', min("from"), max("from")) // 30 + 1 - count(*) AS n
+  FROM   t GROUP BY 1
+)
+SELECT sum(n) FILTER (series = 'national')::INT AS national,
+       sum(n) FILTER (series = 'regional')::INT AS regional,
+       national + regional = 0 AS ok
+FROM   missing
+"""
+
+[[check]]
+id = "no-actual"
+label = "Blanks in what NESO serves"
+text = "{no_actual:,} without an actual, {no_forecast:,} without a forecast"
+blocks = false
+sql = """
+SELECT count(*) FILTER (intensity_actual IS NULL) AS no_actual,
+       count(*) FILTER (intensity_forecast IS NULL) AS no_forecast,
+       no_actual + no_forecast = 0 AS ok
+FROM   national
+"""
+
+[[check]]
+id = "impossible-values"
+label = "Impossible values from NESO"
+text = "{national} national, {regional} regional, left as served; the worst reads {worst:,} g/kWh"
+blocks = false
+sql = """
+WITH t AS (
+  SELECT 'national' AS series, intensity_forecast AS f,
+         intensity_forecast NOT BETWEEN 1 AND 600 OR intensity_actual NOT BETWEEN 1 AND 600 AS bad
+  FROM   national
+  UNION ALL
+  SELECT 'regional', intensity_forecast, intensity_forecast < 0
+  FROM   regional
+)
+SELECT count(*) FILTER (bad AND series = 'national') AS national,
+       count(*) FILTER (bad AND series = 'regional') AS regional,
+       max(f) AS worst,
+       national + regional = 0 AS ok
+FROM   t
+"""
+
+# ---------- claims ----------
+
+[[claim]]
+id = "timing"
+title = "When you use electricity matters more than it did."
+text = "In the 12 months to {first_to:%B %Y}, Britain’s evening peak was {first_gap}% dirtier than late morning. In the 12 months to {last_to:%B %Y}, it was {last_gap}% dirtier."
+note = "National estimated actuals, 16:30–19:30 against 09:00–12:00 UTC. An average, not the effect of adding a load."
+sql = """
+WITH day AS (
+  SELECT "from"::DATE AS d,
+         avg(intensity_actual) FILTER (strftime("from", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,
+         avg(intensity_actual) FILTER (strftime("from", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening
+  FROM   national
+  WHERE  intensity_actual BETWEEN 1 AND 600
+  GROUP  BY 1 HAVING count(*) >= 46
+), year AS (
+  SELECT *, max(d) OVER () AS last, (max(d) OVER () - d) // 365 AS back
+  FROM   day
+)
+SELECT last - (back * 365)::INT AS year_to,
+       round(avg(morning)) AS morning_g,
+       round(avg(evening)) AS evening_g,
+       round(100 * (avg(evening) / avg(morning) - 1)) AS gap_pct
+FROM   year
+GROUP  BY last, back HAVING count(*) > 340
+ORDER  BY 1
+"""
+test = """
+SELECT min(year_to) AS first_to, arg_min(gap_pct, year_to)::INT AS first_gap,
+       max(year_to) AS last_to,  arg_max(gap_pct, year_to)::INT AS last_gap,
+       last_gap >= 20 AND last_gap >= 2 * first_gap AS holds
+FROM   result
+"""
+
+[[claim]]
+id = "south-wales"
+title = "In South Wales, late morning usually beats the evening."
+text = "The evening peak was dirtier on {worse} of the last {days} days. On a typical day it was {typical} times as dirty; it reached 6 times on {six} days."
+note = "Regional forecasts for region 7; NESO publishes no regional actuals. Notebook sheet 02 first claimed 6 times, from one day."
+sql = """
+WITH day AS (
+  SELECT "from"::DATE AS d,
+         avg(intensity_forecast) FILTER (strftime("from", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,
+         avg(intensity_forecast) FILTER (strftime("from", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening,
+         count(*) AS half_hours
+  FROM   south_wales
+  WHERE  "from" >= (SELECT max("from")::DATE FROM south_wales) - INTERVAL 365 DAY
+  GROUP  BY 1
+)
+SELECT strftime(d, '%Y-%m') AS month,
+       count(*) AS days,
+       count(*) FILTER (evening > morning) AS evening_worse,
+       round(median(evening / morning), 2) AS typical_ratio,
+       count(*) FILTER (evening >= 6 * morning) AS six_times
+FROM   day
+WHERE  half_hours = 48
+GROUP  BY 1 ORDER BY 1
+"""
+test = """
+WITH day AS (
+  SELECT "from"::DATE AS d,
+         avg(intensity_forecast) FILTER (strftime("from", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,
+         avg(intensity_forecast) FILTER (strftime("from", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening
+  FROM   south_wales
+  WHERE  "from" >= (SELECT max("from")::DATE FROM south_wales) - INTERVAL 365 DAY
+  GROUP  BY 1 HAVING count(*) = 48
+), ratio AS (SELECT round(median(evening / morning), 1) AS typical FROM day),
+total AS (SELECT sum(days)::INT AS days, sum(evening_worse)::INT AS worse, sum(six_times)::INT AS six FROM result)
+SELECT *, worse >= 0.8 * days AND typical >= 1.2 AS holds
+FROM   total, ratio
+"""
+
+[[claim]]
+id = "cleaner-then-flat"
+title = "The grid got cleaner fast, then stopped."
+text = "Average intensity fell {fall}% between the 12 months to {first_to:%B %Y} and {mid_to:%B %Y}. In the two years since, it has moved from {mid_g} to {last_g} g/kWh."
+note = "National estimated actuals. Says what happened, not why."
+sql = """
+WITH day AS (
+  SELECT "from"::DATE AS d, avg(intensity_actual) AS g
+  FROM   national
+  WHERE  intensity_actual BETWEEN 1 AND 600
+  GROUP  BY 1 HAVING count(*) >= 46
+), year AS (
+  SELECT *, max(d) OVER () AS last, (max(d) OVER () - d) // 365 AS back
+  FROM   day
+)
+SELECT last - (back * 365)::INT AS year_to,
+       round(avg(g)) AS g_per_kwh
+FROM   year
+GROUP  BY last, back HAVING count(*) > 340
+ORDER  BY 1
+"""
+test = """
+WITH r AS (SELECT *, row_number() OVER (ORDER BY year_to DESC) AS n FROM result)
+SELECT min(year_to) AS first_to,
+       max(year_to) FILTER (n = 3) AS mid_to,
+       max(g_per_kwh) FILTER (n = 3)::INT AS mid_g,
+       max(g_per_kwh) FILTER (n = 1)::INT AS last_g,
+       round(100 * (1 - mid_g / arg_min(g_per_kwh, year_to)))::INT AS fall,
+       fall >= 35 AND abs(last_g / mid_g - 1) <= 0.05 AS holds
+FROM   r
+"""
+
+[[claim]]
+id = "labels-move"
+title = "NESO’s labels move, so quote the number."
+text = "175 g/kWh was “{first_label}” in {first_year} and is “{last_label}” in {last_year}."
+note = "The most common label on half-hours within 2 g of 175. NESO lowers its thresholds each January."
+sql = """
+SELECT year("from") AS year,
+       mode(intensity_index) AS label,
+       count(*) AS half_hours
+FROM   national
+WHERE  intensity_actual BETWEEN 173 AND 177
+GROUP  BY 1 ORDER BY 1
+"""
+test = """
+SELECT min(year)::INT AS first_year, arg_min(label, year) AS first_label,
+       max(year)::INT AS last_year,  arg_max(label, year) AS last_label,
+       first_label = 'low' AND last_label IN ('high', 'very high') AS holds
+FROM   result
+"""
+
+[[claim]]
+id = "provisional"
+title = "NESO’s “actual” isn’t final for a day."
+text = "Since {since:%-d %B %Y} it has changed {pct}% of half-hours after first publishing them, usually by {typical} g/kWh, at most {largest}. Nothing older than {oldest} hours has moved."
+note = "NESO’s API only serves its latest figure. The earlier ones survive in this site’s daily commits."
+sql = """
+SELECT abs("after" - "before") AS changed_by_g,
+       count(*) AS half_hours,
+       max(date_diff('minute', "from", before_seen)) // 60 + 1 AS up_to_hours_old
+FROM   revisions
+WHERE  field = 'intensity_actual'
+GROUP  BY 1 ORDER BY 1
+"""
+test = """
+WITH r AS (
+  SELECT min("from") AS since, count(DISTINCT "from") AS changed, median(abs("after" - "before"))::INT AS typical
+  FROM   revisions WHERE field = 'intensity_actual'
+), p AS (
+  SELECT count(intensity_actual) AS published FROM national, r WHERE "from" >= since
+), e AS (
+  SELECT max(changed_by_g)::INT AS largest, max(up_to_hours_old)::INT AS oldest FROM result
+)
+SELECT *, round(100.0 * changed / published)::INT AS pct, pct >= 10 AND oldest <= 48 AS holds
+FROM   r, p, e
+"""
+
+[[claim]]
+id = "forecast-error"
+title = "The national forecast misses by about 10 g/kWh."
+text = "In every year since 2019 the average miss has been between {low} and {high} g/kWh; in 2018 it was {before}. The grid is cleaner now, so the same miss is a bigger share: {first_pct}% of the actual in 2019, {last_pct}% in {last_year}."
+note = "Impossible values left out. NESO doesn’t say how far ahead each forecast was made."
+sql = """
+SELECT year("from") AS year,
+       round(avg(abs(intensity_forecast - intensity_actual)), 1) AS average_miss_g,
+       round(100 * avg(abs(intensity_forecast - intensity_actual)) / avg(intensity_actual), 1) AS pct_of_actual
+FROM   national
+WHERE  intensity_forecast BETWEEN 1 AND 600
+AND    intensity_actual BETWEEN 1 AND 600
+GROUP  BY 1 HAVING count(*) > 90 * 48
+ORDER  BY 1
+"""
+test = """
+SELECT min(average_miss_g) FILTER (year >= 2019) AS low,
+       max(average_miss_g) FILTER (year >= 2019) AS high,
+       max(average_miss_g) FILTER (year = 2018) AS before,
+       max(pct_of_actual) FILTER (year = 2019) AS first_pct,
+       arg_max(pct_of_actual, year) AS last_pct,
+       max(year)::INT AS last_year,
+       low >= 8 AND high <= 12 AS holds
+FROM   result
+"""

@@ -1,4 +1,4 @@
-name: DS-001 data (NESO carbon intensity)
+name: DS-001 release (NESO carbon intensity)
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/fetch_neso.py"]
+    paths: ["scripts/fetch_neso.py", "scripts/revisions.py", "scripts/check_ds001.py", "scripts/ds001_tests.toml"]
 
 permissions:
   contents: write
@@ -16,23 +16,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  fetch:
+  release:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # revisions.py compares this release with every one before it
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyarrow
-      - name: Fetch (backfill on the first run, resume afterwards)
-        run: python3 scripts/fetch_neso.py --out public/data/ds001
-      - name: Commit the release
+      - run: pip install -r scripts/requirements.txt
+      - name: Build
+        run: python3 scripts/fetch_neso.py
+      - name: Check (a failure here stops the release, and the last good one stays up)
+        id: check
+        run: python3 scripts/check_ds001.py
+      - name: Publish
+        env:
+          MESSAGE: ${{ steps.check.outputs.message }}
         run: |
           git config user.name "ds001-pipeline"
           git config user.email "actions@users.noreply.github.com"
           git add public/data/ds001
-          if ! git diff --cached --quiet; then
-            git commit -m "DS-001: NESO carbon intensity to $(date -u +%Y-%m-%d) (CC BY 4.0)"
-            git push
-          fi
+          git commit -m "$MESSAGE"
+          git push
