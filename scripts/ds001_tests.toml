@@ -63,8 +63,8 @@ WITH t AS (
   UNION ALL
   SELECT "from", "to" FROM regional
 )
-SELECT count(*) FILTER ("to" - "from" <> INTERVAL 30 MINUTE
-                        OR minute("from") NOT IN (0, 30)) AS odd,
+SELECT count(*) - count(*) FILTER ("to" - "from" = INTERVAL 30 MINUTE
+                                   AND epoch("from")::BIGINT % 1800 = 0) AS odd,
        odd = 0 AS ok
 FROM   t
 """
@@ -92,13 +92,19 @@ label = "South Wales file matches region 7"
 text = "{rows:,} rows, {different} different"
 blocks = true
 sql = """
-SELECT count(s."from") AS rows,
-       count(*) FILTER (s."from" IS NULL OR r."from" IS NULL
-                        OR s.intensity_forecast <> r.intensity_forecast
-                        OR s.mix_gas <> r.mix_gas OR s.mix_wind <> r.mix_wind) AS different,
-       different = 0 AS ok
-FROM   south_wales s
-FULL   JOIN (SELECT * FROM regional WHERE regionid = 7) r ON r."from" = s."from"
+WITH copy AS (
+  SELECT * FROM south_wales
+), original AS (
+  SELECT * EXCLUDE (regionid, shortname, dnoregion) FROM regional WHERE regionid = 7
+), difference AS (
+  (SELECT * FROM copy EXCEPT ALL SELECT * FROM original)
+  UNION ALL
+  (SELECT * FROM original EXCEPT ALL SELECT * FROM copy)
+)
+SELECT (SELECT count(*) FROM copy) AS rows,
+       count(*) AS different,
+       count(*) = 0 AS ok
+FROM   difference
 """
 
 [[check]]
@@ -159,7 +165,7 @@ text = "{national} national, {regional} regional, left as served; the worst read
 blocks = false
 sql = """
 WITH t AS (
-  SELECT 'national' AS series, intensity_forecast AS f,
+  SELECT 'national' AS series, greatest(intensity_forecast, intensity_actual) AS g,
          intensity_forecast NOT BETWEEN 1 AND 600 OR intensity_actual NOT BETWEEN 1 AND 600 AS bad
   FROM   national
   UNION ALL
@@ -168,7 +174,7 @@ WITH t AS (
 )
 SELECT count(*) FILTER (bad AND series = 'national') AS national,
        count(*) FILTER (bad AND series = 'regional') AS regional,
-       max(f) AS worst,
+       max(g) AS worst,
        national + regional = 0 AS ok
 FROM   t
 """
@@ -189,10 +195,10 @@ WITH day AS (
   WHERE  intensity_actual BETWEEN 1 AND 600
   GROUP  BY 1 HAVING count(*) >= 46
 ), year AS (
-  SELECT *, max(d) OVER () AS last, (max(d) OVER () - d) // 365 AS back
+  SELECT *, max(d) OVER () AS last, datesub('year', d, max(d) OVER ()) AS back
   FROM   day
 )
-SELECT last - (back * 365)::INT AS year_to,
+SELECT (last - to_years(back::INT))::DATE AS year_to,
        round(avg(morning)) AS morning_g,
        round(avg(evening)) AS evening_g,
        round(100 * (avg(evening) / avg(morning) - 1)) AS gap_pct
@@ -257,10 +263,10 @@ WITH day AS (
   WHERE  intensity_actual BETWEEN 1 AND 600
   GROUP  BY 1 HAVING count(*) >= 46
 ), year AS (
-  SELECT *, max(d) OVER () AS last, (max(d) OVER () - d) // 365 AS back
+  SELECT *, max(d) OVER () AS last, datesub('year', d, max(d) OVER ()) AS back
   FROM   day
 )
-SELECT last - (back * 365)::INT AS year_to,
+SELECT (last - to_years(back::INT))::DATE AS year_to,
        round(avg(g)) AS g_per_kwh
 FROM   year
 GROUP  BY last, back HAVING count(*) > 340
@@ -300,7 +306,7 @@ FROM   result
 [[claim]]
 id = "provisional"
 title = "NESO’s “actual” isn’t final for a day."
-text = "Since {since:%-d %B %Y} it has changed {pct}% of half-hours after first publishing them, usually by {typical} g/kWh, at most {largest}. Nothing older than {oldest} hours has moved."
+text = "Since {since:%-d %B %Y} it has changed {pct}% of half-hours after first publishing them, usually by {typical} g/kWh, at most {largest}. A value read more than {oldest} hours after its half-hour has never changed since."
 note = "NESO’s API only serves its latest figure. The earlier ones survive in this site’s daily commits."
 sql = """
 SELECT abs("after" - "before") AS changed_by_g,

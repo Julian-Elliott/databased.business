@@ -30,6 +30,22 @@ def published(root, sha, folder):
     return {line.split("\t")[1].rsplit("/", 1)[-1]: line.split()[2] for line in lines}
 
 
+def changed_since_release(out, kind):
+    """The partitions of one kind that differ from the last commit: the old ones' contents, and the new ones' paths.
+
+    Returns None if there's no commit to compare with.
+    """
+    out = pathlib.Path(out).resolve()
+    try:
+        root = pathlib.Path(git(out, "rev-parse", "--show-toplevel").decode().strip())
+        old = published(root, "HEAD", (out / kind).relative_to(root).as_posix())
+    except subprocess.CalledProcessError:
+        return None
+    new = {f.name: git(root, "hash-object", str(f)).decode().strip() for f in (out / kind).glob("*.parquet")}
+    changed = {name for name in old.keys() | new.keys() if old.get(name) != new.get(name)}
+    return [git(root, "cat-file", "blob", old[n]) for n in changed & old.keys()], [out / kind / n for n in changed & new.keys()]
+
+
 def rows_in(data):
     return {r["from"]: r for r in pq.read_table(io.BytesIO(data), columns=["from", *FIELDS]).to_pylist()}
 

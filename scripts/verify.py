@@ -65,6 +65,12 @@ async def main():
                 if not good:
                     problems.append(f"{test['id']}: the browser and report.json disagree")
 
+            await page.fill("#sql", "SELECT '-- not a comment' AS note, count(*) AS rows FROM south_wales -- national")
+            await page.click("#run")
+            status, table = await finished(page)
+            if len(table) < 2 or table[1][0] != "-- not a comment":
+                problems.append(f"a comment marker inside a string breaks the explorer: {status}")
+
             for sheet in ("ds-001", "ds-002"):  # the example query on each released datasheet
                 await page.goto(f"{SITE}/datasheets/{sheet}/", wait_until="networkidle")
                 await page.click("#run")

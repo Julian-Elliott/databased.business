@@ -1,6 +1,6 @@
 /** The tables a query names, ignoring anything in quotes or comments. */
 export function tablesIn(sql: string, names: string[]): string[] {
-  const code = sql.replace(/--.*$/gm, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/'(?:[^']|'')*'/g, ' ');
+  const code = sql.replace(/'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\//g, ' ');
   return names.filter((n) => new RegExp(`\\b${n}\\b`, 'i').test(code));
 }
 

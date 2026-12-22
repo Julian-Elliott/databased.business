@@ -7,9 +7,10 @@ the commit, so the last good release stays up.
 
   python3 scripts/check_ds001.py
 """
-import argparse, datetime as dt, hashlib, json, os, pathlib, sys, tomllib
+import argparse, datetime as dt, hashlib, io, json, os, pathlib, sys, tomllib
 import duckdb
 import pyarrow.parquet as pq
+import revisions
 
 UTC = dt.timezone.utc
 TESTS = pathlib.Path(__file__).with_name("ds001_tests.toml")
@@ -96,11 +97,30 @@ def check_manifest(out):
             "text": f"{len(held)} files, {len(wrong)} that don’t match" + (f": {', '.join(wrong[:3])}" if wrong else "")}
 
 
-def check_nothing_lost(tables, last):
-    before = (last or {}).get("tables", {})
-    lost = sum(max(0, before.get(name, {}).get("rows", 0) - t["rows"]) for name, t in tables.items())
-    return {"id": "nothing-lost", "label": "No rows lost since the last release", "status": "fail" if lost else "pass",
-            "text": f"{lost:,} rows lost"}
+def readings(sources, kind):
+    """What a release holds: one entry per value for GB, one per region per half-hour for the regions."""
+    columns = ["from", "intensity_forecast", "intensity_actual"] if kind == "national" else ["from", "regionid"]
+    found = set()
+    for source in sources:
+        t = pq.read_table(io.BytesIO(source) if isinstance(source, bytes) else source, columns=columns).to_pydict()
+        if kind == "regional":
+            found.update(zip(t["from"], t["regionid"]))
+        else:
+            found.update((when, c) for c in columns[1:] for when, value in zip(t["from"], t[c]) if value is not None)
+    return found
+
+
+def check_nothing_lost(out):
+    """Compared reading by reading with the last commit, so a day's new rows can't hide a lost one."""
+    lost = 0
+    for kind in ("national", "regional"):
+        changed = revisions.changed_since_release(out, kind)
+        if changed is None:
+            return {"id": "nothing-lost", "label": "Nothing lost since the last release", "status": "pass", "text": "no earlier release to compare with"}
+        before, after = changed
+        lost += len(readings(before, kind) - readings(after, kind))
+    return {"id": "nothing-lost", "label": "Nothing lost since the last release", "status": "fail" if lost else "pass",
+            "text": f"{lost:,} readings lost"}
 
 
 def check_fresh(data_to, now):
@@ -132,7 +152,7 @@ def main(argv=None):
     tables = {name: list_table(out, glob) for name, glob in TABLES.items()}
     data_to = con.execute('SELECT max("to") FROM national').fetchone()[0].replace(tzinfo=UTC)
     checks = [run_check(con, c) for c in tests["check"]]
-    checks += [check_layout(out), check_manifest(out), check_nothing_lost(tables, last), check_fresh(data_to, now)]
+    checks += [check_layout(out), check_manifest(out), check_nothing_lost(out), check_fresh(data_to, now)]
     checks.sort(key=lambda c: c["status"] == "known")  # known issues last, otherwise in file order
     report = {
         "run": now.isoformat().replace("+00:00", "Z"), "data_to": data_to.isoformat().replace("+00:00", "Z"), "tables": tables,

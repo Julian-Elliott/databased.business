@@ -1,5 +1,5 @@
 {
- "run": "2026-12-22T07:44:42Z",
+ "run": "2026-12-22T07:57:25Z",
  "data_to": "2026-12-19T18:00:00Z",
  "tables": {
   "national": {
@@ -298,7 +298,7 @@
    "label": "Every period is a clean half-hour",
    "status": "pass",
    "text": "0 rows off the half-hour or the wrong length",
-   "sql": "WITH t AS (\n  SELECT \"from\", \"to\" FROM national\n  UNION ALL\n  SELECT \"from\", \"to\" FROM regional\n)\nSELECT count(*) FILTER (\"to\" - \"from\" <> INTERVAL 30 MINUTE\n                        OR minute(\"from\") NOT IN (0, 30)) AS odd,\n       odd = 0 AS ok\nFROM   t"
+   "sql": "WITH t AS (\n  SELECT \"from\", \"to\" FROM national\n  UNION ALL\n  SELECT \"from\", \"to\" FROM regional\n)\nSELECT count(*) - count(*) FILTER (\"to\" - \"from\" = INTERVAL 30 MINUTE\n                                   AND epoch(\"from\")::BIGINT % 1800 = 0) AS odd,\n       odd = 0 AS ok\nFROM   t"
   },
   {
    "id": "mix-adds-up",
@@ -312,7 +312,7 @@
    "label": "South Wales file matches region 7",
    "status": "pass",
    "text": "149,431 rows, 0 different",
-   "sql": "SELECT count(s.\"from\") AS rows,\n       count(*) FILTER (s.\"from\" IS NULL OR r.\"from\" IS NULL\n                        OR s.intensity_forecast <> r.intensity_forecast\n                        OR s.mix_gas <> r.mix_gas OR s.mix_wind <> r.mix_wind) AS different,\n       different = 0 AS ok\nFROM   south_wales s\nFULL   JOIN (SELECT * FROM regional WHERE regionid = 7) r ON r.\"from\" = s.\"from\""
+   "sql": "WITH copy AS (\n  SELECT * FROM south_wales\n), original AS (\n  SELECT * EXCLUDE (regionid, shortname, dnoregion) FROM regional WHERE regionid = 7\n), difference AS (\n  (SELECT * FROM copy EXCEPT ALL SELECT * FROM original)\n  UNION ALL\n  (SELECT * FROM original EXCEPT ALL SELECT * FROM copy)\n)\nSELECT (SELECT count(*) FROM copy) AS rows,\n       count(*) AS different,\n       count(*) = 0 AS ok\nFROM   difference"
   },
   {
    "id": "recent-values-sane",
@@ -335,9 +335,9 @@
   },
   {
    "id": "nothing-lost",
-   "label": "No rows lost since the last release",
+   "label": "Nothing lost since the last release",
    "status": "pass",
-   "text": "0 rows lost"
+   "text": "0 readings lost"
   },
   {
    "id": "missing-half-hours",
@@ -358,7 +358,7 @@
    "label": "Impossible values from NESO",
    "status": "known",
    "text": "22 national, 344 regional, left as served; the worst reads 13,579 g/kWh",
-   "sql": "WITH t AS (\n  SELECT 'national' AS series, intensity_forecast AS f,\n         intensity_forecast NOT BETWEEN 1 AND 600 OR intensity_actual NOT BETWEEN 1 AND 600 AS bad\n  FROM   national\n  UNION ALL\n  SELECT 'regional', intensity_forecast, intensity_forecast < 0\n  FROM   regional\n)\nSELECT count(*) FILTER (bad AND series = 'national') AS national,\n       count(*) FILTER (bad AND series = 'regional') AS regional,\n       max(f) AS worst,\n       national + regional = 0 AS ok\nFROM   t"
+   "sql": "WITH t AS (\n  SELECT 'national' AS series, greatest(intensity_forecast, intensity_actual) AS g,\n         intensity_forecast NOT BETWEEN 1 AND 600 OR intensity_actual NOT BETWEEN 1 AND 600 AS bad\n  FROM   national\n  UNION ALL\n  SELECT 'regional', intensity_forecast, intensity_forecast < 0\n  FROM   regional\n)\nSELECT count(*) FILTER (bad AND series = 'national') AS national,\n       count(*) FILTER (bad AND series = 'regional') AS regional,\n       max(g) AS worst,\n       national + regional = 0 AS ok\nFROM   t"
   },
   {
    "id": "fresh",
@@ -374,34 +374,34 @@
    "status": "holds",
    "text": "In the 12 months to December 2019, Britain’s evening peak was 13% dirtier than late morning. In the 12 months to December 2026, it was 46% dirtier.",
    "note": "National estimated actuals, 16:30–19:30 against 09:00–12:00 UTC. An average, not the effect of adding a load.",
-   "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d,\n         avg(intensity_actual) FILTER (strftime(\"from\", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,\n         avg(intensity_actual) FILTER (strftime(\"from\", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening\n  FROM   national\n  WHERE  intensity_actual BETWEEN 1 AND 600\n  GROUP  BY 1 HAVING count(*) >= 46\n), year AS (\n  SELECT *, max(d) OVER () AS last, (max(d) OVER () - d) // 365 AS back\n  FROM   day\n)\nSELECT last - (back * 365)::INT AS year_to,\n       round(avg(morning)) AS morning_g,\n       round(avg(evening)) AS evening_g,\n       round(100 * (avg(evening) / avg(morning) - 1)) AS gap_pct\nFROM   year\nGROUP  BY last, back HAVING count(*) > 340\nORDER  BY 1",
+   "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d,\n         avg(intensity_actual) FILTER (strftime(\"from\", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,\n         avg(intensity_actual) FILTER (strftime(\"from\", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening\n  FROM   national\n  WHERE  intensity_actual BETWEEN 1 AND 600\n  GROUP  BY 1 HAVING count(*) >= 46\n), year AS (\n  SELECT *, max(d) OVER () AS last, datesub('year', d, max(d) OVER ()) AS back\n  FROM   day\n)\nSELECT (last - to_years(back::INT))::DATE AS year_to,\n       round(avg(morning)) AS morning_g,\n       round(avg(evening)) AS evening_g,\n       round(100 * (avg(evening) / avg(morning) - 1)) AS gap_pct\nFROM   year\nGROUP  BY last, back HAVING count(*) > 340\nORDER  BY 1",
    "rows": [
     {
-     "year_to": "2019-12-20",
+     "year_to": "2019-12-18",
      "morning_g": 217.0,
      "evening_g": 245.0,
      "gap_pct": 13.0
     },
     {
-     "year_to": "2020-12-19",
-     "morning_g": 177.0,
+     "year_to": "2020-12-18",
+     "morning_g": 178.0,
      "evening_g": 209.0,
      "gap_pct": 18.0
     },
     {
-     "year_to": "2021-12-19",
-     "morning_g": 188.0,
+     "year_to": "2021-12-18",
+     "morning_g": 187.0,
      "evening_g": 213.0,
      "gap_pct": 14.0
     },
     {
-     "year_to": "2022-12-19",
+     "year_to": "2022-12-18",
      "morning_g": 177.0,
      "evening_g": 206.0,
      "gap_pct": 16.0
     },
     {
-     "year_to": "2023-12-19",
+     "year_to": "2023-12-18",
      "morning_g": 144.0,
      "evening_g": 177.0,
      "gap_pct": 23.0
@@ -410,7 +410,7 @@
      "year_to": "2024-12-18",
      "morning_g": 116.0,
      "evening_g": 151.0,
-     "gap_pct": 30.0
+     "gap_pct": 29.0
     },
     {
      "year_to": "2025-12-18",
@@ -533,27 +533,27 @@
    "status": "holds",
    "text": "Average intensity fell 43% between the 12 months to December 2019 and December 2024. In the two years since, it has moved from 124 to 128 g/kWh.",
    "note": "National estimated actuals. Says what happened, not why.",
-   "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d, avg(intensity_actual) AS g\n  FROM   national\n  WHERE  intensity_actual BETWEEN 1 AND 600\n  GROUP  BY 1 HAVING count(*) >= 46\n), year AS (\n  SELECT *, max(d) OVER () AS last, (max(d) OVER () - d) // 365 AS back\n  FROM   day\n)\nSELECT last - (back * 365)::INT AS year_to,\n       round(avg(g)) AS g_per_kwh\nFROM   year\nGROUP  BY last, back HAVING count(*) > 340\nORDER  BY 1",
+   "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d, avg(intensity_actual) AS g\n  FROM   national\n  WHERE  intensity_actual BETWEEN 1 AND 600\n  GROUP  BY 1 HAVING count(*) >= 46\n), year AS (\n  SELECT *, max(d) OVER () AS last, datesub('year', d, max(d) OVER ()) AS back\n  FROM   day\n)\nSELECT (last - to_years(back::INT))::DATE AS year_to,\n       round(avg(g)) AS g_per_kwh\nFROM   year\nGROUP  BY last, back HAVING count(*) > 340\nORDER  BY 1",
    "rows": [
     {
-     "year_to": "2019-12-20",
+     "year_to": "2019-12-18",
      "g_per_kwh": 216.0
     },
     {
-     "year_to": "2020-12-19",
+     "year_to": "2020-12-18",
      "g_per_kwh": 181.0
     },
     {
-     "year_to": "2021-12-19",
-     "g_per_kwh": 187.0
+     "year_to": "2021-12-18",
+     "g_per_kwh": 186.0
     },
     {
-     "year_to": "2022-12-19",
+     "year_to": "2022-12-18",
      "g_per_kwh": 185.0
     },
     {
-     "year_to": "2023-12-19",
-     "g_per_kwh": 154.0
+     "year_to": "2023-12-18",
+     "g_per_kwh": 153.0
     },
     {
      "year_to": "2024-12-18",
@@ -628,7 +628,7 @@
    "id": "provisional",
    "title": "NESO’s “actual” isn’t final for a day.",
    "status": "holds",
-   "text": "Since 30 September 2026 it has changed 40% of half-hours after first publishing them, usually by 1 g/kWh, at most 17. Nothing older than 25 hours has moved.",
+   "text": "Since 30 September 2026 it has changed 40% of half-hours after first publishing them, usually by 1 g/kWh, at most 17. A value read more than 25 hours after its half-hour has never changed since.",
    "note": "NESO’s API only serves its latest figure. The earlier ones survive in this site’s daily commits.",
    "sql": "SELECT abs(\"after\" - \"before\") AS changed_by_g,\n       count(*) AS half_hours,\n       max(date_diff('minute', \"from\", before_seen)) // 60 + 1 AS up_to_hours_old\nFROM   revisions\nWHERE  field = 'intensity_actual'\nGROUP  BY 1 ORDER BY 1",
    "rows": [

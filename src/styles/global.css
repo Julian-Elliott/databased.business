@@ -273,7 +273,7 @@ summary:hover{color:var(--ink)}
   .kv.four{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lead-claim{gap:24px;padding:22px 18px}
   .claim-f{flex-direction:column;align-items:flex-start;gap:10px}
-  .checks thead{display:none}
+  .checks thead,.pinout thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .checks tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--rule-2)}
   .checks td,.checks td:nth-child(3),.checks td:nth-child(4){border:0;padding:0}
   .checks td:nth-child(1){font-weight:600}
@@ -282,7 +282,6 @@ summary:hover{color:var(--ink)}
   .checks td:nth-child(4){grid-column:2;grid-row:2;align-self:center}
   .checks td:nth-child(2){align-self:center}
   .checks a.tog,.claim a.tog{min-height:36px}
-  .pinout thead{display:none}
   .pinout tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--rule-2)}
   .pinout td{border:0;padding:0}.pinout td:nth-child(2){color:var(--muted);text-align:right}.pinout td:nth-child(3){grid-column:1/-1}
   .files th:nth-child(3),.files td:nth-child(3){display:none}

@@ -11,6 +11,7 @@ import check_ds001, fetch_neso, revisions  # noqa: E402
 from fake_neso import HALF_HOUR, FakeNESO  # noqa: E402
 
 UTC = dt.timezone.utc
+SECONDS = dt.timedelta(seconds=15)
 RELEASE = ROOT / "public/data/ds001"
 
 
@@ -132,14 +133,17 @@ def test_a_value_is_never_replaced_by_nothing(neso, tmp_path):
     assert rows[moment]["intensity_actual"] == neso.level(moment)
 
 
+def git(folder, *args):
+    subprocess.run(["git", "-C", str(folder), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True, capture_output=True)
+
+
 def test_revisions_are_read_back_from_git(neso, tmp_path):
-    git = lambda *a: subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)  # noqa: E731
-    git("init", "-q")
+    git(tmp_path, "init", "-q")
     out = tmp_path / "data"
     run(neso, out, "2026-06-03 06:15", since="2026-06-01")
-    git("add", "."), git("commit", "-qm", "one")
+    git(tmp_path, "add", "."), git(tmp_path, "commit", "-qm", "one")
     run(neso, out, "2026-06-04 06:15")
-    git("add", "."), git("commit", "-qm", "two")
+    git(tmp_path, "add", "."), git(tmp_path, "commit", "-qm", "two")
     run(neso, out, "2026-06-05 06:15")
     log = pq.read_table(out / "revisions.parquet").to_pylist()
     # odd hours read 1 g high until a day old, so 07:00 to 23:30 on 2 and 3 June each change once
@@ -150,12 +154,20 @@ def test_revisions_are_read_back_from_git(neso, tmp_path):
 
 # ---------- the gate ----------
 
+@pytest.fixture(scope="module")
+def published(tmp_path_factory):
+    """Today's release, committed to a repository of its own, so there's a last release to compare with."""
+    root = tmp_path_factory.mktemp("published")
+    shutil.copytree(RELEASE, root / "ds001")
+    fetch_neso.main(["--out", str(root / "ds001"), "--offline"])
+    git(root, "init", "-q"), git(root, "add", "."), git(root, "commit", "-qm", "release")
+    return root
+
+
 @pytest.fixture
-def release(tmp_path):
-    out = tmp_path / "ds001"
-    shutil.copytree(RELEASE, out)
-    fetch_neso.main(["--out", str(out), "--offline"])
-    return out
+def release(published, tmp_path):
+    shutil.copytree(published, tmp_path / "copy")
+    return tmp_path / "copy/ds001"
 
 
 def edit(path, change):
@@ -171,8 +183,14 @@ def failures(out, capsys):
     return code, re.findall(r"^fail   ([^:]+):", capsys.readouterr().out, re.M)
 
 
-def last_month(out, kind):
-    return sorted((out / kind).glob("????-??.parquet"))[-1]
+def latest(out, kind):
+    """The newest partition: this month's, or on 1 January last year's."""
+    return max((out / kind).glob("*.parquet"), key=lambda f: f.stem)
+
+
+def later(rows, regions=1):
+    """The half-hour after the last one, as a new day would add it."""
+    return [{**r, "from": r["from"] + HALF_HOUR, "to": r["to"] + HALF_HOUR} for r in rows[-regions:]]
 
 
 def test_the_current_release_passes(release, capsys):
@@ -185,30 +203,38 @@ def test_the_current_release_passes(release, capsys):
     ("regional", lambda rows: rows[:-1], "All 18 regions in every half-hour"),
     ("regional", lambda rows: rows[:-1] + [{**rows[-1], "mix_gas": 250.0}], "Generation mix adds up to 100%"),
     ("national", lambda rows: rows[:-1] + [{**rows[-1], "to": rows[-1]["to"] + HALF_HOUR}], "Every period is a clean half-hour"),
+    ("national", lambda rows: rows[:-1] + [{**rows[-1], "from": rows[-1]["from"] + SECONDS, "to": rows[-1]["to"] + SECONDS}], "Every period is a clean half-hour"),
+    ("national", lambda rows: rows[:-1] + [{**rows[-1], "to": None}], "Every period is a clean half-hour"),
     ("national", lambda rows: rows[:-40] + [{**r, "intensity_forecast": 9999} for r in rows[-40:]], "Latest week isn’t corrupted"),
-    ("national", lambda rows: rows[:100], "No rows lost since the last release"),
+    ("national", lambda rows: rows[:100], "Nothing lost since the last release"),
+    ("national", lambda rows: rows[:5] + rows[6:] + later(rows), "Nothing lost since the last release"),  # same number of rows
+    ("national", lambda rows: [{**rows[0], "intensity_actual": None}] + rows[1:], "Nothing lost since the last release"),
+    ("regional", lambda rows: rows[18:] + later(rows, 18), "Nothing lost since the last release"),
     ("south_wales", lambda rows: rows[:-1] + [{**rows[-1], "intensity_forecast": 1}], "South Wales file matches region 7"),
+    ("south_wales", lambda rows: rows[:-1] + [{**rows[-1], "mix_solar": rows[-1]["mix_solar"] + 1}], "South Wales file matches region 7"),
+    ("south_wales", lambda rows: rows[:-1] + [{**rows[-1], "mix_solar": None}], "South Wales file matches region 7"),
     ("national", lambda rows: rows + [{**rows[0], "from": at("2020-01-01"), "to": at("2020-01-01 00:30")}], "Every row in the right file"),
 ])
 def test_bad_data_is_stopped(release, capsys, kind, change, caught_by):
-    edit(last_month(release, kind), change)
+    edit(latest(release, kind), change)
     fetch_neso.write_manifest(release, dt.datetime.now(UTC))
     code, failed = failures(release, capsys)
     assert code == 1 and caught_by in failed
 
 
 def test_a_file_changed_behind_the_manifest_is_stopped(release, capsys):
-    edit(last_month(release, "national"), lambda rows: rows[:-1] + [{**rows[-1], "intensity_forecast": 101}])
+    edit(latest(release, "national"), lambda rows: rows[:-1] + [{**rows[-1], "intensity_forecast": 101}])
     code, failed = failures(release, capsys)
     assert code == 1 and "Manifest matches the files" in failed
 
 
-def test_one_bad_value_from_neso_is_published_and_counted(release, capsys):
+@pytest.mark.parametrize("field", ["intensity_forecast", "intensity_actual"])
+def test_one_bad_value_from_neso_is_published_and_counted(release, capsys, field):
     """v1 promised values as served. One spike is NESO's to fix, so it's listed rather than hidden."""
     count = lambda: json.loads((release / "report.json").read_text())["checks"]  # noqa: E731
     known = lambda: next(c["text"] for c in count() if c["id"] == "impossible-values")  # noqa: E731
     was = known()
-    edit(last_month(release, "national"), lambda rows: rows[:-1] + [{**rows[-1], "intensity_forecast": 99999}])
+    edit(latest(release, "national"), lambda rows: rows[:-1] + [{**rows[-1], field: 99999}])
     fetch_neso.write_manifest(release, dt.datetime.now(UTC))
     assert failures(release, capsys)[0] == 0
     assert known() != was and "99,999" in known()
@@ -224,19 +250,36 @@ def test_the_commit_message_says_how_far_the_data_goes():
 
 # ---------- the datasheet only says what the files support ----------
 
+def synthetic(evening, until):
+    """A national table where late morning is always 100 g and the evening is whatever the test says."""
+    con = duckdb.connect()
+    con.execute(f"""
+        CREATE TABLE national AS
+        SELECT t AS "from", CASE WHEN hour(t) BETWEEN 16 AND 19 THEN {evening} ELSE 100 END AS intensity_actual
+        FROM   (SELECT unnest(range(TIMESTAMP '2018-05-11', TIMESTAMP '{until}', INTERVAL 30 MINUTE)) AS t)""")
+    return con
+
+
+def claim(name):
+    return next(c for c in tomllib.loads(check_ds001.TESTS.read_text())["claim"] if c["id"] == name)
+
+
 @pytest.mark.parametrize("evening, status", [
     ("100 + 6 * (year(t) - 2018)", "holds"),  # the gap grows every year
     ("120", "fails"),                         # a gap, but the same one every year
     ("100", "fails"),                         # no gap at all
 ])
 def test_a_claim_that_stops_being_true_says_so(evening, status):
-    timing = next(c for c in tomllib.loads(check_ds001.TESTS.read_text())["claim"] if c["id"] == "timing")
-    con = duckdb.connect()
-    con.execute(f"""
-        CREATE TABLE national AS
-        SELECT t AS "from", CASE WHEN hour(t) BETWEEN 16 AND 19 THEN {evening} ELSE 100 END AS intensity_actual
-        FROM   (SELECT unnest(range(TIMESTAMP '2018-05-11', TIMESTAMP '2026-12-19', INTERVAL 30 MINUTE)) AS t)""")
-    assert check_ds001.run_claim(con, timing)["status"] == status
+    assert check_ds001.run_claim(synthetic(evening, "2026-12-19"), claim("timing"))["status"] == status
+
+
+@pytest.mark.parametrize("until", ["2026-12-19", "2027-01-01", "2027-01-02", "2028-03-01"])
+@pytest.mark.parametrize("name", ["timing", "cleaner-then-flat"])
+def test_every_point_on_the_chart_ends_on_the_same_date(name, until):
+    """Counting back in 365-day steps drifts at leap years: around New Year the chart would have shown 2024 twice."""
+    ends = [r["year_to"] for r in check_ds001.run_claim(synthetic("150", until), claim(name))["rows"]]
+    assert [d.year for d in ends] == list(range(ends[0].year, ends[-1].year + 1))
+    assert len({(d.month, min(d.day, 28)) for d in ends}) == 1
 
 
 def test_datasheets_have_no_placeholders():
