@@ -1,5 +1,5 @@
 {
- "run": "2026-12-22T07:57:25Z",
+ "run": "2026-12-22T20:38:47Z",
  "data_to": "2026-12-19T18:00:00Z",
  "tables": {
   "national": {
@@ -89,44 +89,44 @@
    ]
   },
   "regional": {
-   "rows": 2689758,
-   "bytes": 24653336,
+   "rows": 2709630,
+   "bytes": 24780561,
    "files": [
     {
      "path": "regional/2018.parquet",
-     "bytes": 1867436
+     "bytes": 1868168
     },
     {
      "path": "regional/2019.parquet",
-     "bytes": 2836305
+     "bytes": 2852858
     },
     {
      "path": "regional/2020.parquet",
-     "bytes": 2921232
+     "bytes": 2954110
     },
     {
      "path": "regional/2021.parquet",
-     "bytes": 2916388
+     "bytes": 2917277
     },
     {
      "path": "regional/2022.parquet",
-     "bytes": 2922665
+     "bytes": 2950044
     },
     {
      "path": "regional/2023.parquet",
-     "bytes": 2880870
+     "bytes": 2920903
     },
     {
      "path": "regional/2024.parquet",
-     "bytes": 2952777
+     "bytes": 2969364
     },
     {
      "path": "regional/2025.parquet",
-     "bytes": 2666329
+     "bytes": 2652306
     },
     {
      "path": "regional/2026-01.parquet",
-     "bytes": 225173
+     "bytes": 231370
     },
     {
      "path": "regional/2026-02.parquet",
@@ -175,44 +175,44 @@
    ]
   },
   "south_wales": {
-   "rows": 149431,
-   "bytes": 2395330,
+   "rows": 150535,
+   "bytes": 2413560,
    "files": [
     {
      "path": "south_wales/2018.parquet",
-     "bytes": 165601
+     "bytes": 165645
     },
     {
      "path": "south_wales/2019.parquet",
-     "bytes": 267066
+     "bytes": 269785
     },
     {
      "path": "south_wales/2020.parquet",
-     "bytes": 274514
+     "bytes": 275190
     },
     {
      "path": "south_wales/2021.parquet",
-     "bytes": 254703
+     "bytes": 254718
     },
     {
      "path": "south_wales/2022.parquet",
-     "bytes": 253695
+     "bytes": 258647
     },
     {
      "path": "south_wales/2023.parquet",
-     "bytes": 269979
+     "bytes": 274927
     },
     {
      "path": "south_wales/2024.parquet",
-     "bytes": 290878
+     "bytes": 293591
     },
     {
      "path": "south_wales/2025.parquet",
-     "bytes": 275395
+     "bytes": 276810
     },
     {
      "path": "south_wales/2026-01.parquet",
-     "bytes": 29117
+     "bytes": 29865
     },
     {
      "path": "south_wales/2026-02.parquet",
@@ -283,14 +283,14 @@
    "id": "regional-unique",
    "label": "One row per region per half-hour",
    "status": "pass",
-   "text": "2,689,758 rows, 0 duplicates",
+   "text": "2,709,630 rows, 0 duplicates",
    "sql": "SELECT count(*) AS rows,\n       count(*) - count(DISTINCT (\"from\", regionid)) AS duplicates,\n       duplicates = 0 AS ok\nFROM   regional"
   },
   {
    "id": "regions-complete",
    "label": "All 18 regions in every half-hour",
    "status": "pass",
-   "text": "149,431 half-hours, 0 incomplete",
+   "text": "150,535 half-hours, 0 incomplete",
    "sql": "WITH period AS (\n  SELECT \"from\", count(DISTINCT regionid) AS regions\n  FROM   regional GROUP BY 1\n)\nSELECT count(*) AS half_hours,\n       count(*) FILTER (regions <> 18) AS incomplete,\n       incomplete = 0 AS ok\nFROM   period"
   },
   {
@@ -311,7 +311,7 @@
    "id": "south-wales-copy",
    "label": "South Wales file matches region 7",
    "status": "pass",
-   "text": "149,431 rows, 0 different",
+   "text": "150,535 rows, 0 different",
    "sql": "WITH copy AS (\n  SELECT * FROM south_wales\n), original AS (\n  SELECT * EXCLUDE (regionid, shortname, dnoregion) FROM regional WHERE regionid = 7\n), difference AS (\n  (SELECT * FROM copy EXCEPT ALL SELECT * FROM original)\n  UNION ALL\n  (SELECT * FROM original EXCEPT ALL SELECT * FROM copy)\n)\nSELECT (SELECT count(*) FROM copy) AS rows,\n       count(*) AS different,\n       count(*) = 0 AS ok\nFROM   difference"
   },
   {
@@ -343,7 +343,7 @@
    "id": "missing-half-hours",
    "label": "Missing half-hours",
    "status": "known",
-   "text": "179 national, 1,518 regional",
+   "text": "179 national, 414 regional",
    "sql": "WITH t AS (\n  SELECT 'national' AS series, \"from\" FROM national\n  UNION ALL\n  SELECT 'regional', \"from\" FROM regional WHERE regionid = 18\n), missing AS (\n  SELECT series, date_diff('minute', min(\"from\"), max(\"from\")) // 30 + 1 - count(*) AS n\n  FROM   t GROUP BY 1\n)\nSELECT sum(n) FILTER (series = 'national')::INT AS national,\n       sum(n) FILTER (series = 'regional')::INT AS regional,\n       national + regional = 0 AS ok\nFROM   missing"
   },
   {
@@ -430,22 +430,22 @@
    "id": "south-wales",
    "title": "In South Wales, late morning usually beats the evening.",
    "status": "holds",
-   "text": "The evening peak was dirtier on 324 of the last 363 days. On a typical day it was 1.4 times as dirty; it reached 6 times on 31 days.",
+   "text": "The evening peak was dirtier on 326 of the last 365 days. On a typical day it was 1.4 times as dirty; it reached 6 times on 31 days.",
    "note": "Regional forecasts for region 7; NESO publishes no regional actuals. Notebook sheet 02 first claimed 6 times, from one day.",
    "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d,\n         avg(intensity_forecast) FILTER (strftime(\"from\", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,\n         avg(intensity_forecast) FILTER (strftime(\"from\", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening,\n         count(*) AS half_hours\n  FROM   south_wales\n  WHERE  \"from\" >= (SELECT max(\"from\")::DATE FROM south_wales) - INTERVAL 365 DAY\n  GROUP  BY 1\n)\nSELECT strftime(d, '%Y-%m') AS month,\n       count(*) AS days,\n       count(*) FILTER (evening > morning) AS evening_worse,\n       round(median(evening / morning), 2) AS typical_ratio,\n       count(*) FILTER (evening >= 6 * morning) AS six_times\nFROM   day\nWHERE  half_hours = 48\nGROUP  BY 1 ORDER BY 1",
    "rows": [
     {
      "month": "2025-12",
-     "days": 12,
-     "evening_worse": 9,
-     "typical_ratio": 1.1,
+     "days": 13,
+     "evening_worse": 10,
+     "typical_ratio": 1.11,
      "six_times": 0
     },
     {
      "month": "2026-01",
-     "days": 30,
-     "evening_worse": 20,
-     "typical_ratio": 1.06,
+     "days": 31,
+     "evening_worse": 21,
+     "typical_ratio": 1.07,
      "six_times": 0
     },
     {
@@ -725,7 +725,84 @@
    ]
   }
  ],
- "gaps": {},
+ "gaps": {
+  "national": [
+   {
+    "from": "2021-04-19T17:00:00+00:00",
+    "to": "2021-04-19T17:30:00+00:00",
+    "half_hours": 1,
+    "asked": "2026-12-22"
+   },
+   {
+    "from": "2021-04-19T22:00:00+00:00",
+    "to": "2021-04-19T23:00:00+00:00",
+    "half_hours": 2,
+    "asked": "2026-12-22"
+   },
+   {
+    "from": "2021-12-26T15:00:00+00:00",
+    "to": "2021-12-27T18:00:00+00:00",
+    "half_hours": 54,
+    "asked": "2026-12-22"
+   },
+   {
+    "from": "2023-10-20T22:00:00+00:00",
+    "to": "2023-10-22T19:30:00+00:00",
+    "half_hours": 91,
+    "asked": "2026-12-22"
+   },
+   {
+    "from": "2024-06-11T23:00:00+00:00",
+    "to": "2024-06-12T14:30:00+00:00",
+    "half_hours": 31,
+    "asked": "2026-12-22"
+   }
+  ],
+  "regional": [
+   {
+    "from": "2018-07-13T01:30:00+00:00",
+    "to": "2018-07-16T01:30:00+00:00",
+    "half_hours": 144,
+    "asked": "2026-12-22"
+   },
+   {
+    "from": "2018-08-03T23:30:00+00:00",
+    "to": "2018-08-05T23:30:00+00:00",
+    "half_hours": 96,
+    "asked": "2026-12-22"
+   },
+   {
+    "from": "2021-12-26T15:00:00+00:00",
+    "to": "2021-12-27T13:30:00+00:00",
+    "half_hours": 45,
+    "asked": "2026-12-22"
+   },
+   {
+    "from": "2023-10-20T22:00:00+00:00",
+    "to": "2023-10-22T15:00:00+00:00",
+    "half_hours": 82,
+    "asked": "2026-12-22"
+   },
+   {
+    "from": "2024-06-11T23:00:00+00:00",
+    "to": "2024-06-12T10:00:00+00:00",
+    "half_hours": 22,
+    "asked": "2026-12-22"
+   },
+   {
+    "from": "2025-01-12T23:00:00+00:00",
+    "to": "2025-01-13T07:30:00+00:00",
+    "half_hours": 17,
+    "asked": "2026-12-22"
+   },
+   {
+    "from": "2025-08-10T23:00:00+00:00",
+    "to": "2025-08-11T03:00:00+00:00",
+    "half_hours": 8,
+    "asked": "2026-12-22"
+   }
+  ]
+ },
  "daily": [
   {
    "d": "2025-12-19",

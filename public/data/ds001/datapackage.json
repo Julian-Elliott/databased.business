@@ -1,7 +1,7 @@
 {
   "name": "ds-001-gb-electricity-carbon-intensity",
   "title": "DS-001 GB electricity carbon intensity",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "homepage": "https://databased.business/datasheets/ds-001/",
   "licenses": [
     {
@@ -72,7 +72,9 @@
             "description": "NESO band"
           }
         ]
-      }
+      },
+      "rows": 192,
+      "hash": "sha256:a0d2825a86a4069c87c9040cd7539856ba2ad87bbac290e7c47752093030106d"
     },
     {
       "name": "national_daily_means",
@@ -92,2187 +94,4294 @@
             "unit": "gCO2/kWh"
           }
         ]
-      }
+      },
+      "rows": 358,
+      "hash": "sha256:d83c0e6a70e1df434643b86f354f5e08fc37e42a9d3a83285376b1474203a97e"
     },
     {
       "name": "national_2018",
       "path": "national/2018.parquet",
       "format": "parquet",
-      "bytes": 128572,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2018",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 128572,
+      "rows": 11281,
+      "hash": "sha256:0cb1a3afe7fb145659611ff633f4a96155175fe302d1c0874306756873a2ef1b"
     },
     {
       "name": "national_2019",
       "path": "national/2019.parquet",
       "format": "parquet",
-      "bytes": 201934,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2019",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 201934,
+      "rows": 17520,
+      "hash": "sha256:fbc5598a4b9fbf592fa280147724e25cfa60177a8ea9ccfc4512d7e0065fc84b"
     },
     {
       "name": "national_2020",
       "path": "national/2020.parquet",
       "format": "parquet",
-      "bytes": 201524,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2020",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 201524,
+      "rows": 17568,
+      "hash": "sha256:ba9ed85e9d8406b4416e5988be4e7a4b2483bbf960732f7325f5727787a1e3fa"
     },
     {
       "name": "national_2021",
       "path": "national/2021.parquet",
       "format": "parquet",
-      "bytes": 201169,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2021",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 201169,
+      "rows": 17463,
+      "hash": "sha256:00b53789e06047c1e0621cc264a04b7c2b447f7546c51222a28ffef13dc5e30e"
     },
     {
       "name": "national_2022",
       "path": "national/2022.parquet",
       "format": "parquet",
-      "bytes": 201630,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2022",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 201630,
+      "rows": 17520,
+      "hash": "sha256:69bd18051dff551206a00d2c2db6a6b11a3eb72fe75a442de7e96298ea6d7352"
     },
     {
       "name": "national_2023",
       "path": "national/2023.parquet",
       "format": "parquet",
-      "bytes": 200196,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2023",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 200196,
+      "rows": 17429,
+      "hash": "sha256:6e71c23b3a41348deb4e3e942c9cef87113e0b225e06884456e7b90027fce3cc"
     },
     {
       "name": "national_2024",
       "path": "national/2024.parquet",
       "format": "parquet",
-      "bytes": 205435,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2024",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 205435,
+      "rows": 17537,
+      "hash": "sha256:455ca62cce638009ee4f3d65c6a35af82ff46af598efcae7bef0d1213976685e"
     },
     {
       "name": "national_2025",
       "path": "national/2025.parquet",
       "format": "parquet",
-      "bytes": 200967,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2025",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 200967,
+      "rows": 17520,
+      "hash": "sha256:cb6bac018f1603d6c094cacd5a3be2c9f24acca117a828bc221e1dcd0678aa50"
     },
     {
       "name": "national_2026-01",
       "path": "national/2026-01.parquet",
       "format": "parquet",
-      "bytes": 18464,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-01",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 18464,
+      "rows": 1488,
+      "hash": "sha256:49c3e3ea7aa01e4cd5703d2d06673d3f89c466f05e3d4863c9094682388f2b5b"
     },
     {
       "name": "national_2026-02",
       "path": "national/2026-02.parquet",
       "format": "parquet",
-      "bytes": 16826,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-02",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 16826,
+      "rows": 1344,
+      "hash": "sha256:3043aa02e2d36bc0f24c1f8530f53e134e1bd9479112dfcde81284ac9b8bf019"
     },
     {
       "name": "national_2026-03",
       "path": "national/2026-03.parquet",
       "format": "parquet",
-      "bytes": 18416,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-03",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 18416,
+      "rows": 1488,
+      "hash": "sha256:6dceb5031a644b023974f1cd0f29958a93294ecfdada41e18becad0e4b838ae0"
     },
     {
       "name": "national_2026-04",
       "path": "national/2026-04.parquet",
       "format": "parquet",
-      "bytes": 17638,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-04",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 17638,
+      "rows": 1440,
+      "hash": "sha256:770af478aafd8c8bacb5c1726517c3d6ea03b5be253d5d9da6f7d2f744b9cef6"
     },
     {
       "name": "national_2026-05",
       "path": "national/2026-05.parquet",
       "format": "parquet",
-      "bytes": 18180,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-05",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 18180,
+      "rows": 1488,
+      "hash": "sha256:1837d01ee8fc9716c9de74914b55e7f7bd9bd8abce3361b9f992d2d81383d6a2"
     },
     {
       "name": "national_2026-06",
       "path": "national/2026-06.parquet",
       "format": "parquet",
-      "bytes": 17901,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-06",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 17901,
+      "rows": 1440,
+      "hash": "sha256:4067c9362562b265eb84c92df735a7989e9bb1971572c3c7be4368b9947326f7"
     },
     {
       "name": "national_2026-07",
       "path": "national/2026-07.parquet",
       "format": "parquet",
-      "bytes": 18361,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-07",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 18361,
+      "rows": 1488,
+      "hash": "sha256:770a85b1e24074b39d2b5c247e99817f1eee5d0d5394875d3b5770e57505038c"
     },
     {
       "name": "national_2026-08",
       "path": "national/2026-08.parquet",
       "format": "parquet",
-      "bytes": 18351,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-08",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 18351,
+      "rows": 1488,
+      "hash": "sha256:7ab03d1f7513e2a097b00a93e58dd29cf301385e96d25e3406e3bab28210b209"
     },
     {
       "name": "national_2026-09",
       "path": "national/2026-09.parquet",
       "format": "parquet",
-      "bytes": 17757,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-09",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 17757,
+      "rows": 1440,
+      "hash": "sha256:8444eaae449e16c22b22a1bbc57c0855750ef765f4d352a7037ee55785e6abf7"
     },
     {
       "name": "national_2026-10",
       "path": "national/2026-10.parquet",
       "format": "parquet",
-      "bytes": 18347,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-10",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 18347,
+      "rows": 1488,
+      "hash": "sha256:1f7cc816308e15b12fcae61975a255f763498370e5ffb66c1b87b57634095372"
     },
     {
       "name": "national_2026-11",
       "path": "national/2026-11.parquet",
       "format": "parquet",
-      "bytes": 17876,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-11",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 17876,
+      "rows": 1440,
+      "hash": "sha256:604a3c196a39f967ba4899565017ed2b665de11f9b68f24bb5d572421530f445"
     },
     {
       "name": "national_2026-12",
       "path": "national/2026-12.parquet",
       "format": "parquet",
-      "bytes": 11909,
-      "description": "National half-hourly intensity: forecast, actual (where published) and index.",
-      "partition": "2026-12",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Great Britain, half-hourly: forecast, NESO's estimated actual where published, and index band.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_actual",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO's estimated actual, gCO2/kWh, as served; null where not published"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           }
         ]
-      }
+      },
+      "bytes": 11909,
+      "rows": 900,
+      "hash": "sha256:0261867f0310e00221f192d55c47a9a59ca030ad5e8ee0c5f66b378cde624d7a"
     },
     {
       "name": "regional_2018",
       "path": "regional/2018.parquet",
       "format": "parquet",
-      "bytes": 1867436,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2018",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 1868168,
+      "rows": 198738,
+      "hash": "sha256:c00f9ceb932906206e57e7c97b575a88c9d58bc22d8265a77d2c82032c2be1b9"
     },
     {
       "name": "regional_2019",
       "path": "regional/2019.parquet",
       "format": "parquet",
-      "bytes": 2836305,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2019",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 2852858,
+      "rows": 315360,
+      "hash": "sha256:89254abc5667797a0d2cbf7b9786a5ade93ca36e3ac444b952d469fafe115ae2"
     },
     {
       "name": "regional_2020",
       "path": "regional/2020.parquet",
       "format": "parquet",
-      "bytes": 2921232,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2020",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 2954110,
+      "rows": 316224,
+      "hash": "sha256:07904e422e3401fce6eb93375a4646720804aed057f0adde0ed9a4c3bcdea450"
     },
     {
       "name": "regional_2021",
       "path": "regional/2021.parquet",
       "format": "parquet",
-      "bytes": 2916388,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2021",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 2917277,
+      "rows": 314550,
+      "hash": "sha256:ecfcd0aec55a23ae32b3db85221a2488c930febf8876d1c2e18515aec4f7d3a4"
     },
     {
       "name": "regional_2022",
       "path": "regional/2022.parquet",
       "format": "parquet",
-      "bytes": 2922665,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2022",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 2950044,
+      "rows": 315360,
+      "hash": "sha256:8cb8b13893a2fa5e0cf60ed3242e2796509a12229c31bd3420237890ba910c0a"
     },
     {
       "name": "regional_2023",
       "path": "regional/2023.parquet",
       "format": "parquet",
-      "bytes": 2880870,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2023",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 2920903,
+      "rows": 313884,
+      "hash": "sha256:84ec1f0d8fb8b2c9ec0a3ee54a8ffe144a2a444ba995c5a0e4acf8038b4ceba3"
     },
     {
       "name": "regional_2024",
       "path": "regional/2024.parquet",
       "format": "parquet",
-      "bytes": 2952777,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2024",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 2969364,
+      "rows": 315828,
+      "hash": "sha256:785cf0c4e43a118875f3f68e2feb35563c868f8aaade40bfc7781dcf593b9fef"
     },
     {
       "name": "regional_2025",
       "path": "regional/2025.parquet",
       "format": "parquet",
-      "bytes": 2666329,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2025",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 2652306,
+      "rows": 314910,
+      "hash": "sha256:2e9a24f1a367b9ab6c02cada9583de39b635f98b9d3e7114171a8ffc28099746"
     },
     {
       "name": "regional_2026-01",
       "path": "regional/2026-01.parquet",
       "format": "parquet",
-      "bytes": 225173,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-01",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 231370,
+      "rows": 26784,
+      "hash": "sha256:c31faa9613b3fd403913303780c36ccc8a5e6457dc040c4b74b32ccfe0e69aad"
     },
     {
       "name": "regional_2026-02",
       "path": "regional/2026-02.parquet",
       "format": "parquet",
-      "bytes": 210519,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-02",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 210519,
+      "rows": 24192,
+      "hash": "sha256:b4a53ec33ca52a53d7547ad5509e5745d5293f32f5bd52161b65bb6e54e4eb89"
     },
     {
       "name": "regional_2026-03",
       "path": "regional/2026-03.parquet",
       "format": "parquet",
-      "bytes": 234357,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-03",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 234357,
+      "rows": 26784,
+      "hash": "sha256:f2595141df3f3b5573819a0a55aee9bd4bad9bbf2e48a65d41941d791c3577c8"
     },
     {
       "name": "regional_2026-04",
       "path": "regional/2026-04.parquet",
       "format": "parquet",
-      "bytes": 235758,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-04",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 235758,
+      "rows": 25920,
+      "hash": "sha256:78c3a42b6736776c44812da1c9887e150fd5266ce4347d94d8f964bd167eec08"
     },
     {
       "name": "regional_2026-05",
       "path": "regional/2026-05.parquet",
       "format": "parquet",
-      "bytes": 244194,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-05",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 244194,
+      "rows": 26784,
+      "hash": "sha256:7a020e3b2b3b28d1397126539340d94b4fa10e769159c69ec3fef322f50967fb"
     },
     {
       "name": "regional_2026-06",
       "path": "regional/2026-06.parquet",
       "format": "parquet",
-      "bytes": 238718,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-06",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 238718,
+      "rows": 25920,
+      "hash": "sha256:8e9ed0a42d43dbc3089d4257d527d5af0c009c54a5e935ebf01028a5bfe58fd7"
     },
     {
       "name": "regional_2026-07",
       "path": "regional/2026-07.parquet",
       "format": "parquet",
-      "bytes": 248401,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-07",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 248401,
+      "rows": 26784,
+      "hash": "sha256:9dd723028b95ea1efb81ae6fa968c0f9b4b5fe8b8c57873d38c612249d4ae81f"
     },
     {
       "name": "regional_2026-08",
       "path": "regional/2026-08.parquet",
       "format": "parquet",
-      "bytes": 244152,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-08",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 244152,
+      "rows": 26784,
+      "hash": "sha256:65b6e9bcd2c393ae9837220c150ef5da8e7e1af4dbc88345f93a72a448bbddff"
     },
     {
       "name": "regional_2026-09",
       "path": "regional/2026-09.parquet",
       "format": "parquet",
-      "bytes": 225857,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-09",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 225857,
+      "rows": 25920,
+      "hash": "sha256:87b823d0c0f9022c871e7ba2c6d15e08c0ee32ef78d748c78622282cff061033"
     },
     {
       "name": "regional_2026-10",
       "path": "regional/2026-10.parquet",
       "format": "parquet",
-      "bytes": 230076,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-10",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 230076,
+      "rows": 26784,
+      "hash": "sha256:2a36b5f52a8d879f92ab89ad1ac80d6516d728b6837899df23a2efaeab1f1e42"
     },
     {
       "name": "regional_2026-11",
       "path": "regional/2026-11.parquet",
       "format": "parquet",
-      "bytes": 218199,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-11",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 218199,
+      "rows": 25920,
+      "hash": "sha256:bef52f9c08a0ebb1221f66f5552334da7520d9aaea6f7c4dd526705ea545346a"
     },
     {
       "name": "regional_2026-12",
       "path": "regional/2026-12.parquet",
       "format": "parquet",
-      "bytes": 133930,
-      "description": "Regional half-hourly forecast intensity and generation mix for 17 DNO regions.",
-      "partition": "2026-12",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "18 regions, half-hourly: forecast, index band and forecast generation mix. 15 to 18 repeat 1 to 14.",
       "schema": {
         "fields": [
           {
             "name": "from",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
           },
           {
             "name": "to",
-            "type": "timestamp[s, tz=UTC]"
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
           },
           {
             "name": "regionid",
-            "type": "int16"
+            "type": "integer",
+            "description": "1-14 distribution regions, 15 England, 16 Scotland, 17 Wales, 18 GB"
           },
           {
             "name": "shortname",
-            "type": "string"
+            "type": "string",
+            "description": "Region name; changes over time, so join on regionid"
           },
           {
             "name": "dnoregion",
-            "type": "string"
+            "type": "string",
+            "description": "Network operator's name for the region"
           },
           {
             "name": "intensity_forecast",
-            "type": "int32"
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
           },
           {
             "name": "intensity_index",
-            "type": "string"
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
           },
           {
             "name": "mix_biomass",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
           },
           {
             "name": "mix_coal",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from coal, percent"
           },
           {
             "name": "mix_imports",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from imports, percent"
           },
           {
             "name": "mix_gas",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from gas, percent"
           },
           {
             "name": "mix_nuclear",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
           },
           {
             "name": "mix_other",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from other, percent"
           },
           {
             "name": "mix_hydro",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
           },
           {
             "name": "mix_solar",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from solar, percent"
           },
           {
             "name": "mix_wind",
-            "type": "float"
+            "type": "number",
+            "description": "Share of generation from wind, percent"
           }
         ]
-      }
+      },
+      "bytes": 133930,
+      "rows": 16200,
+      "hash": "sha256:4e57f6dcb09bce209cadfe2237a04c6373710adf8426e0db3c419fba9bd43c56"
+    },
+    {
+      "name": "south_wales_2018",
+      "path": "south_wales/2018.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 165645,
+      "rows": 11041,
+      "hash": "sha256:6496696306776db1f198b318f42d6d09ef5eca27208bedfc6238c8209df30c46"
+    },
+    {
+      "name": "south_wales_2019",
+      "path": "south_wales/2019.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 269785,
+      "rows": 17520,
+      "hash": "sha256:15e74b5182e56fca1a79208814ff11fdd165242f5ee832042f786c0c5d864844"
+    },
+    {
+      "name": "south_wales_2020",
+      "path": "south_wales/2020.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 275190,
+      "rows": 17568,
+      "hash": "sha256:c2220ee171ffcab21c6f6489b024e326c8419deb0cc45aaa939a5a316243a01c"
+    },
+    {
+      "name": "south_wales_2021",
+      "path": "south_wales/2021.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 254718,
+      "rows": 17475,
+      "hash": "sha256:097b7dbc07db60a5728c7b968eecf8ffc0927ee36295966fe004f4c1282b2206"
+    },
+    {
+      "name": "south_wales_2022",
+      "path": "south_wales/2022.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 258647,
+      "rows": 17520,
+      "hash": "sha256:a305fbdf7cb6a5ad8dd5c832cb7c1113627281ffcff735e24d76303e34ff00c1"
+    },
+    {
+      "name": "south_wales_2023",
+      "path": "south_wales/2023.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 274927,
+      "rows": 17438,
+      "hash": "sha256:c0c3ce988b04a9990153a9f53892edaf074f8f85c17064c01cd841a70445e836"
+    },
+    {
+      "name": "south_wales_2024",
+      "path": "south_wales/2024.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 293591,
+      "rows": 17546,
+      "hash": "sha256:e795769865a75e1b0db47ebefbeeac1db1277220e3bb077419859b04bec51ae5"
+    },
+    {
+      "name": "south_wales_2025",
+      "path": "south_wales/2025.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 276810,
+      "rows": 17495,
+      "hash": "sha256:266a28f97954c33fc2a136527a108e6775a841a8a48df3a6060eb6717ebff0d5"
+    },
+    {
+      "name": "south_wales_2026-01",
+      "path": "south_wales/2026-01.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 29865,
+      "rows": 1488,
+      "hash": "sha256:b9b2e4782a58efd9256e94595535575af2e4fa44b531912c11dba5eb6c028681"
+    },
+    {
+      "name": "south_wales_2026-02",
+      "path": "south_wales/2026-02.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 27863,
+      "rows": 1344,
+      "hash": "sha256:37b32032e9ca823028edabef10c45f609a5988fa1528a4ad6d4a96b7509ccd67"
+    },
+    {
+      "name": "south_wales_2026-03",
+      "path": "south_wales/2026-03.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 31514,
+      "rows": 1488,
+      "hash": "sha256:8dcaacf59823c74e344043b0616c99a64e72184f30b51c7e772d279f6e335aef"
+    },
+    {
+      "name": "south_wales_2026-04",
+      "path": "south_wales/2026-04.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 32308,
+      "rows": 1440,
+      "hash": "sha256:b96eade334628cdb5b72af7686b4eea43213945bf3e6cd0dbe0d84c421968a78"
+    },
+    {
+      "name": "south_wales_2026-05",
+      "path": "south_wales/2026-05.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 29904,
+      "rows": 1488,
+      "hash": "sha256:9e8e31f6225434976882812e8d1a9ec2a22210b1f96429c6f98f8771296344fc"
+    },
+    {
+      "name": "south_wales_2026-06",
+      "path": "south_wales/2026-06.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 29053,
+      "rows": 1440,
+      "hash": "sha256:bf93f600d582910caefd2c09238a1e16e8dbe9146a789421ac4eba850e775ecb"
+    },
+    {
+      "name": "south_wales_2026-07",
+      "path": "south_wales/2026-07.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 30803,
+      "rows": 1488,
+      "hash": "sha256:03e20568559fbbab3a2271fffb8259f83abe484c866fe52629641d51e1d0c693"
+    },
+    {
+      "name": "south_wales_2026-08",
+      "path": "south_wales/2026-08.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 30245,
+      "rows": 1488,
+      "hash": "sha256:45a157479de57b151a3e372fcee35891066df4dade9f945f93b8491ea74de720"
+    },
+    {
+      "name": "south_wales_2026-09",
+      "path": "south_wales/2026-09.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 29485,
+      "rows": 1440,
+      "hash": "sha256:e1622878e89f9255e116fe9e543a7a28a9b68f5ae95d271b64acc20c4e267e65"
+    },
+    {
+      "name": "south_wales_2026-10",
+      "path": "south_wales/2026-10.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 30233,
+      "rows": 1488,
+      "hash": "sha256:ef0c03af6937f88aad2501aa02008aa734cc258226f860d5f4aaacb03aa9b82a"
+    },
+    {
+      "name": "south_wales_2026-11",
+      "path": "south_wales/2026-11.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 25127,
+      "rows": 1440,
+      "hash": "sha256:b6426f5c6b4b80051a0da9f217701bf53b8f2c9bc06c6c2c145d5d20d80a05f4"
+    },
+    {
+      "name": "south_wales_2026-12",
+      "path": "south_wales/2026-12.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "Region 7 of the regional files, without the region columns. This is DS-002.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "to",
+            "type": "datetime",
+            "description": "End of the half-hour, UTC"
+          },
+          {
+            "name": "intensity_forecast",
+            "type": "integer",
+            "description": "NESO forecast, gCO2/kWh, as served"
+          },
+          {
+            "name": "intensity_index",
+            "type": "string",
+            "description": "NESO band; the thresholds change each year"
+          },
+          {
+            "name": "mix_biomass",
+            "type": "number",
+            "description": "Share of generation from biomass, percent"
+          },
+          {
+            "name": "mix_coal",
+            "type": "number",
+            "description": "Share of generation from coal, percent"
+          },
+          {
+            "name": "mix_imports",
+            "type": "number",
+            "description": "Share of generation from imports, percent"
+          },
+          {
+            "name": "mix_gas",
+            "type": "number",
+            "description": "Share of generation from gas, percent"
+          },
+          {
+            "name": "mix_nuclear",
+            "type": "number",
+            "description": "Share of generation from nuclear, percent"
+          },
+          {
+            "name": "mix_other",
+            "type": "number",
+            "description": "Share of generation from other, percent"
+          },
+          {
+            "name": "mix_hydro",
+            "type": "number",
+            "description": "Share of generation from hydro, percent"
+          },
+          {
+            "name": "mix_solar",
+            "type": "number",
+            "description": "Share of generation from solar, percent"
+          },
+          {
+            "name": "mix_wind",
+            "type": "number",
+            "description": "Share of generation from wind, percent"
+          }
+        ]
+      },
+      "bytes": 17847,
+      "rows": 900,
+      "hash": "sha256:4182a11233556e37b4e418e969e520715601dc8aa170759eb14e395f3339cb33"
+    },
+    {
+      "name": "revisions",
+      "path": "revisions.parquet",
+      "format": "parquet",
+      "mediatype": "application/vnd.apache.parquet",
+      "description": "National values NESO changed after DS-001 first published them.",
+      "schema": {
+        "fields": [
+          {
+            "name": "from",
+            "type": "datetime",
+            "description": "Start of the half-hour, UTC"
+          },
+          {
+            "name": "field",
+            "type": "string",
+            "description": "Which value changed"
+          },
+          {
+            "name": "before",
+            "type": "integer",
+            "description": "gCO2/kWh, as first published"
+          },
+          {
+            "name": "before_seen",
+            "type": "datetime",
+            "description": "Release that last carried the old value, UTC"
+          },
+          {
+            "name": "after",
+            "type": "integer",
+            "description": "gCO2/kWh, after the change"
+          },
+          {
+            "name": "after_seen",
+            "type": "datetime",
+            "description": "Release that first carried the new value, UTC"
+          }
+        ]
+      },
+      "bytes": 14489,
+      "rows": 1530,
+      "hash": "sha256:56f218c77ddca0bd6bcd657bf6a068f2d012421a77386c2551276b867e937a09"
     }
   ],
-  "updated": "2026-12-22T06:25:47Z",
-  "checks": {
-    "national": {
-      "files": 20,
-      "rows": 150770,
-      "forecast_nulls": 43,
-      "first": "2018-05-10T23:30:00+00:00",
-      "last": "2026-12-19T17:30:00+00:00",
-      "period_gaps": 5
-    },
-    "regional": {
-      "files": 20,
-      "rows": 2689758,
-      "forecast_nulls": 0,
-      "first": "2018-05-10T23:30:00+00:00",
-      "last": "2026-12-19T17:30:00+00:00",
-      "period_gaps": 14
-    },
-    "commit": "571c5b1"
-  }
+  "updated": "2026-12-22T20:36:41Z"
 }
