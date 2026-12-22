@@ -1,0 +1,50 @@
+---
+import { DATA, tables } from '../lib/ds001';
+import { size } from '../lib/sql';
+interface Props { show: string[] }
+const WHAT: Record<string, string> = {
+  national: 'Great Britain: forecast, estimated actual, index band',
+  regional: '18 regions: forecast, index band, generation mix',
+  south_wales: 'Region 7 on its own. This is DS-002',
+  revisions: 'National values NESO changed after publishing them',
+};
+const shown = Astro.props.show.filter((t) => tables[t]).map((t) => ({ name: t, ...tables[t] }));
+const name = (path: string) => path.split('/').pop()!.replace('.parquet', '');
+const snippet = `-- DuckDB 1.1 or later, on your own machine
+SET VARIABLE base = 'https://databased.business${DATA}';
+SET VARIABLE files = (
+  SELECT list(getvariable('base') || r.path)
+  FROM  (SELECT unnest(resources) AS r
+         FROM   read_json(getvariable('base') || 'datapackage.json'))
+  WHERE  r.path LIKE '${shown[0].name}/%'
+);
+SELECT count(*) FROM read_parquet(getvariable('files'));`;
+---
+<div class="sec" id="download">Download<span>files are the release; the site is the label</span></div>
+<table class="tbl small files">
+  <thead><tr><th>Table</th><th>Holds</th><th>Rows</th><th>Size</th></tr></thead>
+  <tbody>
+    {shown.map((t) => (
+      <tr>
+        <td class="c">{t.name}</td>
+        <td>
+          {WHAT[t.name]}
+          {t.files.length === 1
+            ? <div class="links mono"><a href={`${DATA}${t.files[0].path}`} download>Download</a></div>
+            : <details><summary class="mono">{t.files.length} files</summary><div class="links mono">{t.files.map((f) => <a href={`${DATA}${f.path}`} title={size(f.bytes)} download>{name(f.path)}</a>)}</div></details>}
+        </td>
+        <td class="c">{t.rows.toLocaleString('en-GB')}</td>
+        <td class="c">{size(t.bytes)}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<div class="links-row" id="downloads">
+  <a class="pill" href={`${DATA}datapackage.json`}>datapackage.json</a>
+  <a class="pill" href={`${DATA}report.json`}>report.json</a>
+  <a class="pill" href={`${DATA}checks.log`}>checks.log</a>
+</div>
+<details>
+  <summary class="mono">Use it from your own tools</summary>
+  <pre class="code">{snippet}</pre>
+</details>

@@ -31,6 +31,9 @@ const datasheets = defineCollection({
     revisions: z.array(z.tuple([z.string(), z.string()])).default([]),
     usedIn: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
     curves: z.boolean().default(false),
+    claims: z.array(z.string()).default([]), // ids in scripts/ds001_tests.toml, in the order to print them
+    checks: z.boolean().default(false),
+    files: z.array(z.string()).default([]), // DS-001 tables offered for download
     noRelease: z.string().optional(),
     kv: z.array(z.tuple([z.string(), z.string()])).default([]),
   }),

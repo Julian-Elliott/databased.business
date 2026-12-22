@@ -1,23 +1,29 @@
 ---
 // Typical application: a query that runs in the visitor's browser with DuckDB-WASM against the release files.
-// Nothing leaves the browser. Files come from datapackage.json so the panel picks up new partitions by itself.
-interface Props { id: string; dataDir: string; query: string; note?: string }
-const { id, dataDir, query, note } = Astro.props;
+// The query never leaves the browser, and only the tables it names are downloaded.
+// Any link on the page with data-sql loads its query here and runs it.
+import { DATA, tables } from '../lib/ds001';
+import { size } from '../lib/sql';
+interface Props { id: string; query: string; note?: string }
+const { id, query, note } = Astro.props;
 ---
-<div class="explorer" id="explore" data-dir={dataDir} data-ds={id}>
+<div class="explorer" id="explore" data-dir={DATA} data-ds={id}>
   <label class="sr-only" for="sql">SQL</label>
-  <textarea class="code" id="sql" spellcheck="false" rows="6">{query}</textarea>
+  <textarea class="code" id="sql" spellcheck="false" rows={query.split('\n').length + 1}>{query}</textarea>
   <div style="display: flex; gap: 10px; margin: 12px 0 14px; flex-wrap: wrap; align-items: center">
     <button type="button" class="pill solid" id="run">Run in browser</button>
     <button type="button" class="pill" id="csv" disabled>Download result as CSV</button>
-    <span class="status-line" id="status">Loads DuckDB-WASM on first run (~5 MB, cached by your browser).</span>
+    <span class="status-line" id="status" role="status">The first run also loads DuckDB itself: several MB, then cached.</span>
   </div>
-  <div class="result" id="result" aria-live="polite"></div>
-  <p class="status-line" id="tables"></p>
+  <div class="result" id="result"></div>
+  <p class="status-line">Tables: {Object.entries(tables).map(([name, t]) => `${name} ${size(t.bytes)}`).join(' · ')}</p>
   {note && <p class="figcap">{note}</p>}
 </div>
+<script type="application/json" id="tables-data" set:html={JSON.stringify(tables)}></script>
 
 <script>
+  import { size, tablesIn } from '../lib/sql';
+  type Table = { bytes: number; files: { path: string; bytes: number }[] };
   const root = document.getElementById('explore')!;
   const dir = root.dataset.dir!;
   const sql = document.getElementById('sql') as HTMLTextAreaElement;
@@ -25,70 +31,93 @@ const { id, dataDir, query, note } = Astro.props;
   const csvBtn = document.getElementById('csv') as HTMLButtonElement;
   const status = document.getElementById('status')!;
   const result = document.getElementById('result')!;
-  const tablesEl = document.getElementById('tables')!;
-  let db: any = null, conn: any = null, lastRows: any[] = [], lastCols: string[] = [];
+  const tables: Record<string, Table> = JSON.parse(document.getElementById('tables-data')!.textContent!);
+  const loaded = new Set<string>();
+  let db: any = null, conn: any = null, columns: { name: string; type: number }[] = [], rows: any[] = [];
 
   async function boot() {
     if (conn) return;
-    status.textContent = 'Loading DuckDB-WASM…';
+    status.textContent = 'Loading DuckDB…';
     const url = 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm'; // pinned; ES module build
     const duckdb: any = await import(/* @vite-ignore */ url);
-    const bundles = duckdb.getJsDelivrBundles();
-    const bundle = await duckdb.selectBundle(bundles);
+    const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
     const workerUrl = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: 'text/javascript' }));
-    const worker = new Worker(workerUrl);
-    db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING), worker);
+    db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING), new Worker(workerUrl));
     await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
     conn = await db.connect();
-    // Register every Parquet resource in the manifest as a view; partitions of one kind become one table.
-    status.textContent = 'Reading datapackage.json…';
-    const dp = await fetch(`${dir}datapackage.json`).then((r) => r.json());
-    const groups: Record<string, string[]> = {};
-    for (const r of dp.resources || []) {
-      if (r.format !== 'parquet') continue;
-      const kind = r.path.includes('/') ? r.path.split('/')[0] : r.name;
-      const bytes = await fetch(`${dir}${r.path}`).then((x) => x.arrayBuffer());
-      await db.registerFileBuffer(r.path, new Uint8Array(bytes));
-      (groups[kind] ||= []).push(r.path);
-    }
-    const names: string[] = [];
-    for (const [kind, paths] of Object.entries(groups)) {
-      const name = kind === 'sample_days' ? 'sample' : kind === 'national_daily_means' ? 'daily' : kind;
-      await conn.query(`CREATE OR REPLACE VIEW "${name}" AS SELECT * FROM read_parquet([${paths.map((p) => `'${p}'`).join(', ')}])`);
-      names.push(`${name} (${paths.length} file${paths.length === 1 ? '' : 's'})`);
-    }
-    tablesEl.textContent = `Tables: ${names.join(' · ')}`;
-    status.textContent = 'Ready.';
   }
 
-  function render(cols: string[], rows: any[]) {
-    const esc = (v: any) => String(v ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
-    const fmt = (v: any) => (v instanceof Date ? v.toISOString().replace('T', ' ').slice(0, 16) : typeof v === 'bigint' ? v.toString() : v);
-    result.innerHTML = `<table><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 500).map((r) => `<tr>${cols.map((c) => `<td>${esc(fmt(r[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  // One view per table over all its files. Timestamps become plain UTC, so dates don't shift with the reader's clock.
+  async function load(name: string) {
+    const { files, bytes } = tables[name];
+    let done = 0;
+    await Promise.all(files.map(async (f) => {
+      const res = await fetch(dir + f.path);
+      if (!res.ok) throw new Error(`couldn't download ${f.path} (${res.status})`);
+      await db.registerFileBuffer(f.path, new Uint8Array(await res.arrayBuffer()));
+      done += f.bytes;
+      status.textContent = `Loading ${name}: ${size(done)} of ${size(bytes)}`;
+    }));
+    const source = `read_parquet([${files.map((f) => `'${f.path}'`).join(', ')}])`;
+    const described = (await conn.query(`DESCRIBE SELECT * FROM ${source}`)).toArray().map((r: any) => r.toJSON());
+    const stamps = described.filter((c: any) => c.column_type === 'TIMESTAMP WITH TIME ZONE').map((c: any) => `make_timestamp(epoch_us("${c.column_name}")) AS "${c.column_name}"`);
+    await conn.query(`CREATE OR REPLACE VIEW "${name}" AS SELECT * REPLACE (${stamps.join(', ')}) FROM ${source}`);
+    loaded.add(name);
   }
 
-  run.addEventListener('click', async () => {
-    run.disabled = true;
+  const DATE = 8, TIMESTAMP = 10; // Arrow type ids
+  function text(value: any, type: number): string {
+    if (value === null || value === undefined) return '';
+    if (type === DATE) return new Date(Number(value)).toISOString().slice(0, 10);
+    if (type === TIMESTAMP) return new Date(Number(value)).toISOString().slice(0, 16).replace('T', ' ');
+    return String(value);
+  }
+
+  function render() {
+    const esc = (v: string) => v.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
+    result.innerHTML = `<table><thead><tr>${columns.map((c) => `<th>${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 500).map((r) => `<tr>${columns.map((c) => `<td>${esc(text(r[c.name], c.type))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+
+  let busy = false, again = false;
+  async function execute() {
+    if (busy) { again = true; return; }
+    busy = run.disabled = true;
+    status.classList.remove('error');
     try {
       await boot();
+      for (const name of tablesIn(sql.value, Object.keys(tables))) if (!loaded.has(name)) await load(name);
+      status.textContent = 'Running…';
       const t0 = performance.now();
       const res = await conn.query(sql.value);
-      lastCols = res.schema.fields.map((f: any) => f.name);
-      lastRows = res.toArray().map((r: any) => r.toJSON());
-      render(lastCols, lastRows);
-      status.textContent = `${lastRows.length} row${lastRows.length === 1 ? '' : 's'} · ${Math.round(performance.now() - t0)} ms · in your browser${lastRows.length > 500 ? ' · showing the first 500' : ''}`;
-      csvBtn.disabled = lastRows.length === 0;
+      columns = res.schema.fields.map((f: any) => ({ name: f.name, type: f.type.typeId }));
+      rows = res.toArray().map((r: any) => r.toJSON());
+      render();
+      status.textContent = `${rows.length} row${rows.length === 1 ? '' : 's'} · ${Math.round(performance.now() - t0)} ms · in your browser${rows.length > 500 ? ' · showing the first 500' : ''}`;
+      csvBtn.disabled = rows.length === 0;
     } catch (e: any) {
       status.textContent = `Error: ${e?.message || e}`;
+      status.classList.add('error'); // SQL errors are unreadable in capitals
       result.innerHTML = '';
+      csvBtn.disabled = true;
     } finally {
-      run.disabled = false;
+      busy = run.disabled = false;
+      if (again) { again = false; execute(); }
     }
+  }
+
+  run.addEventListener('click', execute);
+  sql.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); execute(); } });
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLElement>('[data-sql]');
+    if (!link) return;
+    sql.value = link.dataset.sql!;
+    sql.rows = sql.value.split('\n').length + 1;
+    execute();
   });
 
   csvBtn.addEventListener('click', () => {
-    const q = (v: any) => { const s = v instanceof Date ? v.toISOString() : String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const csv = [lastCols.join(','), ...lastRows.map((r) => lastCols.map((c) => q(r[c])).join(','))].join('\n');
+    const quote = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+    const csv = [columns.map((c) => c.name).join(','), ...rows.map((r) => columns.map((c) => quote(text(r[c.name], c.type))).join(','))].join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     a.download = `${root.dataset.ds}-query-result.csv`;

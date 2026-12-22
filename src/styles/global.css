@@ -189,11 +189,12 @@ body.hide-contents #sheet-01,body.hide-s2 #sheet-02,body.hide-s3 #sheet-03,body.
 .dsheet{background:var(--sheet);width:794px;max-width:100%;padding:52px 60px 44px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 12px 32px -18px rgba(25,28,31,.35);border:1px solid var(--rule-2);position:relative;font-size:16px;line-height:1.55}
 .dsheet p{margin:0 0 12px}
 .dsheet .rh{margin-bottom:28px}
-.sec{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:6px;margin:30px 0 12px;display:flex;justify-content:space-between}
-.sec span{color:var(--faint)}
+.sec{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:6px;margin:30px 0 12px;display:flex;justify-content:space-between;gap:16px}
+.sec span{color:var(--faint);text-align:right}
 .spec{width:100%;border-collapse:collapse;font-size:14.5px}
 .spec th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;width:34%;padding:7px 8px 7px 0;border-bottom:1px solid var(--rule-2);vertical-align:top}
 .spec td{padding:7px 0;border-bottom:1px solid var(--rule-2);vertical-align:top}
+.revisions th{width:110px}
 .spec td.c,.tbl td.c{font-family:var(--mono);font-size:12.5px}
 .tbl.small{font-size:13.5px}
 .tbl.small td{padding:7px 8px 7px 0}
@@ -222,8 +223,68 @@ textarea.code{width:100%;min-height:120px;resize:vertical;font:inherit;font-fami
 .result th{position:sticky;top:0;background:var(--wash);text-align:left;padding:6px 8px;border-bottom:1px solid var(--ink);font-weight:500}
 .result td{padding:5px 8px;border-bottom:1px solid var(--rule-2);white-space:nowrap}
 .status-line{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.kv.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;margin-top:24px;border-top:1px solid var(--ink);padding-top:10px}
+.claim{padding:14px 0 16px;border-bottom:1px solid var(--rule-2)}
+.claim-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.claim .h2{margin:0 0 6px;font-size:21px}
+.claim p{margin:0 0 10px}
+.claim-f{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.claim-f .figcap{margin:0;font-size:13.5px}
+a.tog{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;flex:none}
+.gap{margin:18px 0 16px}
+.gap-plot{position:relative;height:210px;margin-left:30px;border-bottom:1px solid var(--ink)}
+.gap-plot svg{position:absolute;inset:0;width:100%;height:100%}
+.gap-plot polyline{fill:none;stroke-width:2px;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.gap-plot polyline.evening{stroke:var(--signal)}.gap-plot polyline.morning{stroke:var(--accent)}
+.gap-plot polygon{fill:var(--signal);opacity:.09}
+.gap .tick{position:absolute;left:0;right:0;border-top:1px solid var(--rule-2)}
+.gap .tick:first-child{border-top-color:transparent}
+.gap .tick span{position:absolute;right:100%;margin-right:8px;transform:translateY(-50%);font-style:normal}
+.gap .dot{position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--sheet)}
+.gap .dot.evening{background:var(--signal)}.gap .dot.morning{background:var(--accent)}
+.gap .name,.gap .pct{position:absolute;color:var(--ink-2);white-space:nowrap;line-height:1;letter-spacing:.03em}
+.gap .name.above{transform:translateY(calc(-100% - 9px))}.gap .name.below{transform:translateY(10px)}
+.gap .name:not(.end){margin-left:-10px}.gap .name.below:not(.end){margin-left:-26px}.gap .name.end{margin-right:-12px}
+.gap .pct{transform:translate(10px,-50%);color:var(--ink);letter-spacing:.02em}.gap .pct.start{transform:translate(-10px,-50%)}
+.gap .hit{position:absolute;top:0;bottom:0}
+.gap-years{position:relative;height:16px;margin:5px 0 0 30px}
+.gap-years span{position:absolute;transform:translateX(-50%)}
+.mono.unit{text-transform:none;letter-spacing:.02em}
+.callout.on-bars{background:var(--sheet);padding:0 4px}
+.bars.dense .bar{margin-right:0;border-radius:0}
+.result:empty{display:none}
+.checks td:nth-child(3),.checks td:nth-child(4){white-space:nowrap;text-align:right;padding-right:0}
+.checks td:nth-child(3){padding-right:10px}
+details{margin:8px 0}
+summary{cursor:pointer;padding:6px 0}
+summary:hover{color:var(--ink)}
+.files td.c{white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 0 6px;letter-spacing:.02em}
+.links-row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
+.lead-claim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;min-height:0;margin-bottom:48px;padding:28px 32px}
+.lead-claim:hover{border-color:var(--rule-2)}
+.lead-claim h2{font-size:32px;margin:14px 0 12px}
+.lead-claim .figcap{margin:12px 0 18px}
+.lead-claim .gap{margin:0;align-self:center}
+.status-line.error{text-transform:none;letter-spacing:0;color:var(--signal)}
 @media (max-width:900px){
   .ds-top{padding:14px 18px}.wrap{padding:28px 18px 60px}.wrap.sheetwrap{padding:18px 10px 60px}
-  .dsheet{padding:26px 18px 22px}.grid3,.steps4,.two{grid-template-columns:1fr}
+  .dsheet{padding:26px 18px 22px}.grid3,.steps4,.two,.lead-claim{grid-template-columns:1fr}
+  .kv.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lead-claim{gap:24px;padding:22px 18px}
+  .claim-f{flex-direction:column;align-items:flex-start;gap:10px}
+  .checks thead{display:none}
+  .checks tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--rule-2)}
+  .checks td,.checks td:nth-child(3),.checks td:nth-child(4){border:0;padding:0}
+  .checks td:nth-child(1){font-weight:600}
+  .checks td:nth-child(2){grid-column:1;color:var(--ink-2)}
+  .checks td:nth-child(3){grid-column:2;grid-row:1}
+  .checks td:nth-child(4){grid-column:2;grid-row:2;align-self:center}
+  .checks td:nth-child(2){align-self:center}
+  .checks a.tog,.claim a.tog{min-height:36px}
+  .pinout thead{display:none}
+  .pinout tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--rule-2)}
+  .pinout td{border:0;padding:0}.pinout td:nth-child(2){color:var(--muted);text-align:right}.pinout td:nth-child(3){grid-column:1/-1}
+  .files th:nth-child(3),.files td:nth-child(3){display:none}
 }
 @media print{.ds-top{display:none !important}.wrap.sheetwrap{padding:0}.dsheet{box-shadow:none;border:0;width:210mm}}

@@ -1,0 +1,38 @@
+---
+// Evening peak and late morning, one point per 12 months. Drawn from the rows behind the "timing" claim.
+interface Props { rows: Record<string, string | number>[]; fig?: string }
+const { rows, fig } = Astro.props;
+const points = rows.map((r) => ({ year: String(r.year_to).slice(0, 4), evening: Number(r.evening_g), morning: Number(r.morning_g), gap: Number(r.gap_pct) }));
+const TOP = 280, TICKS = [0, 100, 200];
+const EDGE = 12; // room at each side for the gap labels, percent
+const step = (100 - 2 * EDGE) / (points.length - 1);
+const x = (i: number) => EDGE + i * step;
+const y = (v: number) => (1 - v / TOP) * 100;
+const line = (key: 'evening' | 'morning') => points.map((p, i) => `${x(i)},${y(p[key])}`);
+const [first, last] = [points[0], points[points.length - 1]];
+const end = points.length - 1;
+---
+<figure class="gap">
+  <div class="fig-h"><span class="mono ink">{fig ? `${fig} · ` : ''}Evening peak and late morning, 12 months to December</span><span class="mono unit">gCO₂/kWh</span></div>
+  <div class="gap-plot" role="img" aria-label={`Evening peak fell from ${first.evening} to ${last.evening} g/kWh and late morning from ${first.morning} to ${last.morning}, between ${first.year} and ${last.year}. The gap grew from ${first.gap}% to ${last.gap}%.`}>
+    {TICKS.map((t) => <i class="tick" style={`top:${y(t)}%`}><span class="axis">{t}</span></i>)}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points={[...line('evening'), ...line('morning').reverse()].join(' ')} />
+      <polyline class="evening" points={line('evening').join(' ')} />
+      <polyline class="morning" points={line('morning').join(' ')} />
+    </svg>
+    {[0, end].map((i) => (
+      <>
+        <b class="dot evening" style={`left:${x(i)}%;top:${y(points[i].evening)}%`}></b>
+        <b class="dot morning" style={`left:${x(i)}%;top:${y(points[i].morning)}%`}></b>
+        <span class={`mono pct ${i === 0 ? 'start' : ''}`} style={`${i === 0 ? 'right' : 'left'}:${100 - EDGE}%;top:${(y(points[i].evening) + y(points[i].morning)) / 2}%`}>+{points[i].gap}%</span>
+      </>
+    ))}
+    <span class="mono name above" style={`left:${x(0)}%;top:${y(first.evening)}%`}>{first.evening}</span>
+    <span class="mono name below" style={`left:${x(0)}%;top:${y(first.morning)}%`}>{first.morning}</span>
+    <span class="mono name above end" style={`right:${EDGE}%;top:${y(last.evening)}%`}>Evening {last.evening}</span>
+    <span class="mono name below end" style={`right:${EDGE}%;top:${y(last.morning)}%`}>Morning {last.morning}</span>
+    {points.map((p, i) => <i class="hit" style={`left:${x(i) - step / 2}%;width:${step}%`} title={`12 months to December ${p.year}: evening ${p.evening}, late morning ${p.morning} g/kWh (+${p.gap}%)`}></i>)}
+  </div>
+  <div class="gap-years axis">{points.map((p, i) => <span style={`left:${x(i)}%`}>{p.year}</span>)}</div>
+</figure>
