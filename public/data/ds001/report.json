@@ -1,10 +1,10 @@
 {
- "run": "2026-12-22T20:38:47Z",
- "data_to": "2026-12-19T18:00:00Z",
+ "run": "2026-12-23T06:26:14Z",
+ "data_to": "2026-12-23T00:00:00Z",
  "tables": {
   "national": {
-   "rows": 150770,
-   "bytes": 1751453,
+   "rows": 150808,
+   "bytes": 1751855,
    "files": [
     {
      "path": "national/2018.parquet",
@@ -84,13 +84,13 @@
     },
     {
      "path": "national/2026-12.parquet",
-     "bytes": 11909
+     "bytes": 12311
     }
    ]
   },
   "regional": {
-   "rows": 2709630,
-   "bytes": 24780561,
+   "rows": 2710476,
+   "bytes": 24787016,
    "files": [
     {
      "path": "regional/2018.parquet",
@@ -170,13 +170,13 @@
     },
     {
      "path": "regional/2026-12.parquet",
-     "bytes": 133930
+     "bytes": 140385
     }
    ]
   },
   "south_wales": {
-   "rows": 150535,
-   "bytes": 2413560,
+   "rows": 150582,
+   "bytes": 2414212,
    "files": [
     {
      "path": "south_wales/2018.parquet",
@@ -256,7 +256,7 @@
     },
     {
      "path": "south_wales/2026-12.parquet",
-     "bytes": 17847
+     "bytes": 18499
     }
    ]
   },
@@ -276,21 +276,21 @@
    "id": "national-unique",
    "label": "One national row per half-hour",
    "status": "pass",
-   "text": "150,770 rows, 0 duplicates",
+   "text": "150,808 rows, 0 duplicates",
    "sql": "SELECT count(*) AS rows,\n       count(*) - count(DISTINCT \"from\") AS duplicates,\n       duplicates = 0 AS ok\nFROM   national"
   },
   {
    "id": "regional-unique",
    "label": "One row per region per half-hour",
    "status": "pass",
-   "text": "2,709,630 rows, 0 duplicates",
+   "text": "2,710,476 rows, 0 duplicates",
    "sql": "SELECT count(*) AS rows,\n       count(*) - count(DISTINCT (\"from\", regionid)) AS duplicates,\n       duplicates = 0 AS ok\nFROM   regional"
   },
   {
    "id": "regions-complete",
    "label": "All 18 regions in every half-hour",
    "status": "pass",
-   "text": "150,535 half-hours, 0 incomplete",
+   "text": "150,582 half-hours, 0 incomplete",
    "sql": "WITH period AS (\n  SELECT \"from\", count(DISTINCT regionid) AS regions\n  FROM   regional GROUP BY 1\n)\nSELECT count(*) AS half_hours,\n       count(*) FILTER (regions <> 18) AS incomplete,\n       incomplete = 0 AS ok\nFROM   period"
   },
   {
@@ -311,14 +311,14 @@
    "id": "south-wales-copy",
    "label": "South Wales file matches region 7",
    "status": "pass",
-   "text": "150,535 rows, 0 different",
+   "text": "150,582 rows, 0 different",
    "sql": "WITH copy AS (\n  SELECT * FROM south_wales\n), original AS (\n  SELECT * EXCLUDE (regionid, shortname, dnoregion) FROM regional WHERE regionid = 7\n), difference AS (\n  (SELECT * FROM copy EXCEPT ALL SELECT * FROM original)\n  UNION ALL\n  (SELECT * FROM original EXCEPT ALL SELECT * FROM copy)\n)\nSELECT (SELECT count(*) FROM copy) AS rows,\n       count(*) AS different,\n       count(*) = 0 AS ok\nFROM   difference"
   },
   {
    "id": "recent-values-sane",
    "label": "Latest week isn’t corrupted",
    "status": "pass",
-   "text": "0 of 336 values from the last 7 days are impossible",
+   "text": "0 of 218 values from the last 7 days are impossible",
    "sql": "WITH w AS (\n  SELECT * FROM national\n  WHERE  \"from\" > (SELECT max(\"from\") FROM national) - INTERVAL 7 DAY\n)\nSELECT count(*) AS rows,\n       count(*) FILTER (intensity_forecast NOT BETWEEN 1 AND 600\n                        OR intensity_actual NOT BETWEEN 1 AND 600) AS bad,\n       bad <= rows * 0.05 AS ok\nFROM   w"
   },
   {
@@ -340,10 +340,16 @@
    "text": "0 readings lost"
   },
   {
+   "id": "fresh",
+   "label": "Freshness",
+   "status": "pass",
+   "text": "data runs to 00:00 UTC on 23 December 2026"
+  },
+  {
    "id": "missing-half-hours",
    "label": "Missing half-hours",
    "status": "known",
-   "text": "179 national, 414 regional",
+   "text": "297 national, 523 regional",
    "sql": "WITH t AS (\n  SELECT 'national' AS series, \"from\" FROM national\n  UNION ALL\n  SELECT 'regional', \"from\" FROM regional WHERE regionid = 18\n), missing AS (\n  SELECT series, date_diff('minute', min(\"from\"), max(\"from\")) // 30 + 1 - count(*) AS n\n  FROM   t GROUP BY 1\n)\nSELECT sum(n) FILTER (series = 'national')::INT AS national,\n       sum(n) FILTER (series = 'regional')::INT AS regional,\n       national + regional = 0 AS ok\nFROM   missing"
   },
   {
@@ -359,12 +365,6 @@
    "status": "known",
    "text": "22 national, 344 regional, left as served; the worst reads 13,579 g/kWh",
    "sql": "WITH t AS (\n  SELECT 'national' AS series, greatest(intensity_forecast, intensity_actual) AS g,\n         intensity_forecast NOT BETWEEN 1 AND 600 OR intensity_actual NOT BETWEEN 1 AND 600 AS bad\n  FROM   national\n  UNION ALL\n  SELECT 'regional', intensity_forecast, intensity_forecast < 0\n  FROM   regional\n)\nSELECT count(*) FILTER (bad AND series = 'national') AS national,\n       count(*) FILTER (bad AND series = 'regional') AS regional,\n       max(g) AS worst,\n       national + regional = 0 AS ok\nFROM   t"
-  },
-  {
-   "id": "fresh",
-   "label": "Freshness",
-   "status": "known",
-   "text": "nothing new from NESO since 18:00 UTC on 19 December 2026"
   }
  ],
  "claims": [
@@ -430,14 +430,14 @@
    "id": "south-wales",
    "title": "In South Wales, late morning usually beats the evening.",
    "status": "holds",
-   "text": "The evening peak was dirtier on 326 of the last 365 days. On a typical day it was 1.4 times as dirty; it reached 6 times on 31 days.",
+   "text": "The evening peak was dirtier on 324 of the last 362 days. On a typical day it was 1.4 times as dirty; it reached 6 times on 31 days.",
    "note": "Regional forecasts for region 7; NESO publishes no regional actuals. Notebook sheet 02 first claimed 6 times, from one day.",
    "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d,\n         avg(intensity_forecast) FILTER (strftime(\"from\", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,\n         avg(intensity_forecast) FILTER (strftime(\"from\", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening,\n         count(*) AS half_hours\n  FROM   south_wales\n  WHERE  \"from\" >= (SELECT max(\"from\")::DATE FROM south_wales) - INTERVAL 365 DAY\n  GROUP  BY 1\n)\nSELECT strftime(d, '%Y-%m') AS month,\n       count(*) AS days,\n       count(*) FILTER (evening > morning) AS evening_worse,\n       round(median(evening / morning), 2) AS typical_ratio,\n       count(*) FILTER (evening >= 6 * morning) AS six_times\nFROM   day\nWHERE  half_hours = 48\nGROUP  BY 1 ORDER BY 1",
    "rows": [
     {
      "month": "2025-12",
-     "days": 13,
-     "evening_worse": 10,
+     "days": 10,
+     "evening_worse": 8,
      "typical_ratio": 1.11,
      "six_times": 0
     },
@@ -620,7 +620,7 @@
     {
      "year": 2026,
      "label": "high",
-     "half_hours": 426
+     "half_hours": 427
     }
    ]
   },
@@ -756,6 +756,12 @@
     "to": "2024-06-12T14:30:00+00:00",
     "half_hours": 31,
     "asked": "2026-12-22"
+   },
+   {
+    "from": "2026-12-19T18:00:00+00:00",
+    "to": "2026-12-22T05:00:00+00:00",
+    "half_hours": 118,
+    "asked": "2026-12-23"
    }
   ],
   "regional": [
@@ -800,6 +806,12 @@
     "to": "2025-08-11T03:00:00+00:00",
     "half_hours": 8,
     "asked": "2026-12-22"
+   },
+   {
+    "from": "2026-12-19T18:00:00+00:00",
+    "to": "2026-12-22T00:30:00+00:00",
+    "half_hours": 109,
+    "asked": "2026-12-23"
    }
   ]
  },
