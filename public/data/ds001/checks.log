@@ -1,3 +1,25 @@
+run 2026-12-24T06:25:36Z · data to 2026-12-24T00:00:00Z
+pass   One national row per half-hour: 150,856 rows, 0 duplicates
+pass   One row per region per half-hour: 2,711,340 rows, 0 duplicates
+pass   All 18 regions in every half-hour: 150,630 half-hours, 0 incomplete
+pass   Every period is a clean half-hour: 0 rows off the half-hour or the wrong length
+pass   Generation mix adds up to 100%: every row between 99.4% and 100.6%
+pass   South Wales file matches region 7: 150,630 rows, 0 different
+pass   Latest week isn’t corrupted: 0 of 218 values from the last 7 days are impossible
+pass   Every row in the right file: 0 rows or files out of place
+pass   Manifest matches the files: 63 files, 0 that don’t match
+pass   Nothing lost since the last release: 0 readings lost
+pass   Freshness: data runs to 00:00 UTC on 24 December 2026
+known  Missing half-hours: 297 national, 523 regional
+known  Blanks in what NESO serves: 669 without an actual, 43 without a forecast
+known  Impossible values from NESO: 22 national, 344 regional, left as served; the worst reads 13,579 g/kWh
+holds  When you use electricity matters more than it did. In the 12 months to December 2019, Britain’s evening peak was 13% dirtier than late morning. In the 12 months to December 2026, it was 47% dirtier.
+holds  In South Wales, late morning usually beats the evening. The evening peak was dirtier on 324 of the last 362 days. On a typical day it was 1.4 times as dirty; it reached 6 times on 31 days.
+holds  The grid got cleaner fast, then stopped. Average intensity fell 43% between the 12 months to December 2019 and December 2024. In the two years since, it has moved from 124 to 128 g/kWh.
+holds  NESO’s labels move, so quote the number. 175 g/kWh was “low” in 2018 and is “high” in 2026.
+holds  NESO’s “actual” isn’t final for a day. Since 30 September 2026 it has changed 40% of half-hours after first publishing them, usually by 1 g/kWh, at most 17. A value read more than 25 hours after its half-hour has never changed since.
+holds  The national forecast misses by about 10 g/kWh. In every year since 2019 the average miss has been between 9.1 and 10.3 g/kWh; in 2018 it was 22.4. The grid is cleaner now, so the same miss is a bigger share: 4.5% of the actual in 2019, 7.9% in 2026.
+---
 run 2026-12-23T06:26:14Z · data to 2026-12-23T00:00:00Z
 pass   One national row per half-hour: 150,808 rows, 0 duplicates
 pass   One row per region per half-hour: 2,710,476 rows, 0 duplicates
