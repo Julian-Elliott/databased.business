@@ -1,10 +1,10 @@
 {
- "run": "2026-12-30T06:26:20Z",
- "data_to": "2026-12-30T00:00:00Z",
+ "run": "2026-12-31T06:26:58Z",
+ "data_to": "2026-12-31T00:00:00Z",
  "tables": {
   "national": {
-   "rows": 151144,
-   "bytes": 1755639,
+   "rows": 151192,
+   "bytes": 1756145,
    "files": [
     {
      "path": "national/2018.parquet",
@@ -84,13 +84,13 @@
     },
     {
      "path": "national/2026-12.parquet",
-     "bytes": 16095
+     "bytes": 16601
     }
    ]
   },
   "regional": {
-   "rows": 2716524,
-   "bytes": 24830414,
+   "rows": 2717388,
+   "bytes": 24836315,
    "files": [
     {
      "path": "regional/2018.parquet",
@@ -170,13 +170,13 @@
     },
     {
      "path": "regional/2026-12.parquet",
-     "bytes": 183783
+     "bytes": 189684
     }
    ]
   },
   "south_wales": {
-   "rows": 150918,
-   "bytes": 2421099,
+   "rows": 150966,
+   "bytes": 2421935,
    "files": [
     {
      "path": "south_wales/2018.parquet",
@@ -256,17 +256,17 @@
     },
     {
      "path": "south_wales/2026-12.parquet",
-     "bytes": 25386
+     "bytes": 26222
     }
    ]
   },
   "revisions": {
-   "rows": 1675,
-   "bytes": 15524,
+   "rows": 1688,
+   "bytes": 15605,
    "files": [
     {
      "path": "revisions.parquet",
-     "bytes": 15524
+     "bytes": 15605
     }
    ]
   }
@@ -276,21 +276,21 @@
    "id": "national-unique",
    "label": "One national row per half-hour",
    "status": "pass",
-   "text": "151,144 rows, 0 duplicates",
+   "text": "151,192 rows, 0 duplicates",
    "sql": "SELECT count(*) AS rows,\n       count(*) - count(DISTINCT \"from\") AS duplicates,\n       duplicates = 0 AS ok\nFROM   national"
   },
   {
    "id": "regional-unique",
    "label": "One row per region per half-hour",
    "status": "pass",
-   "text": "2,716,524 rows, 0 duplicates",
+   "text": "2,717,388 rows, 0 duplicates",
    "sql": "SELECT count(*) AS rows,\n       count(*) - count(DISTINCT (\"from\", regionid)) AS duplicates,\n       duplicates = 0 AS ok\nFROM   regional"
   },
   {
    "id": "regions-complete",
    "label": "All 18 regions in every half-hour",
    "status": "pass",
-   "text": "150,918 half-hours, 0 incomplete",
+   "text": "150,966 half-hours, 0 incomplete",
    "sql": "WITH period AS (\n  SELECT \"from\", count(DISTINCT regionid) AS regions\n  FROM   regional GROUP BY 1\n)\nSELECT count(*) AS half_hours,\n       count(*) FILTER (regions <> 18) AS incomplete,\n       incomplete = 0 AS ok\nFROM   period"
   },
   {
@@ -311,7 +311,7 @@
    "id": "south-wales-copy",
    "label": "South Wales file matches region 7",
    "status": "pass",
-   "text": "150,918 rows, 0 different",
+   "text": "150,966 rows, 0 different",
    "sql": "WITH copy AS (\n  SELECT * FROM south_wales\n), original AS (\n  SELECT * EXCLUDE (regionid, shortname, dnoregion) FROM regional WHERE regionid = 7\n), difference AS (\n  (SELECT * FROM copy EXCEPT ALL SELECT * FROM original)\n  UNION ALL\n  (SELECT * FROM original EXCEPT ALL SELECT * FROM copy)\n)\nSELECT (SELECT count(*) FROM copy) AS rows,\n       count(*) AS different,\n       count(*) = 0 AS ok\nFROM   difference"
   },
   {
@@ -343,7 +343,7 @@
    "id": "fresh",
    "label": "Freshness",
    "status": "pass",
-   "text": "data runs to 00:00 UTC on 30 December 2026"
+   "text": "data runs to 00:00 UTC on 31 December 2026"
   },
   {
    "id": "missing-half-hours",
@@ -377,51 +377,51 @@
    "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d,\n         avg(intensity_actual) FILTER (strftime(\"from\", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,\n         avg(intensity_actual) FILTER (strftime(\"from\", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening\n  FROM   national\n  WHERE  intensity_actual BETWEEN 1 AND 600\n  GROUP  BY 1 HAVING count(*) >= 46\n), year AS (\n  SELECT *, max(d) OVER () AS last, datesub('year', d, max(d) OVER ()) AS back\n  FROM   day\n)\nSELECT (last - to_years(back::INT))::DATE AS year_to,\n       round(avg(morning)) AS morning_g,\n       round(avg(evening)) AS evening_g,\n       round(100 * (avg(evening) / avg(morning) - 1)) AS gap_pct\nFROM   year\nGROUP  BY last, back HAVING count(*) > 340\nORDER  BY 1",
    "rows": [
     {
-     "year_to": "2019-12-29",
+     "year_to": "2019-12-30",
      "morning_g": 215.0,
      "evening_g": 243.0,
      "gap_pct": 13.0
     },
     {
-     "year_to": "2020-12-29",
-     "morning_g": 177.0,
+     "year_to": "2020-12-30",
+     "morning_g": 178.0,
      "evening_g": 209.0,
      "gap_pct": 18.0
     },
     {
-     "year_to": "2021-12-29",
-     "morning_g": 189.0,
-     "evening_g": 214.0,
+     "year_to": "2021-12-30",
+     "morning_g": 188.0,
+     "evening_g": 213.0,
      "gap_pct": 13.0
     },
     {
-     "year_to": "2022-12-29",
+     "year_to": "2022-12-30",
      "morning_g": 174.0,
      "evening_g": 203.0,
      "gap_pct": 16.0
     },
     {
-     "year_to": "2023-12-29",
+     "year_to": "2023-12-30",
      "morning_g": 142.0,
      "evening_g": 176.0,
      "gap_pct": 24.0
     },
     {
-     "year_to": "2024-12-29",
+     "year_to": "2024-12-30",
      "morning_g": 118.0,
-     "evening_g": 152.0,
+     "evening_g": 153.0,
      "gap_pct": 29.0
     },
     {
-     "year_to": "2025-12-29",
-     "morning_g": 114.0,
+     "year_to": "2025-12-30",
+     "morning_g": 115.0,
      "evening_g": 159.0,
      "gap_pct": 39.0
     },
     {
-     "year_to": "2026-12-29",
+     "year_to": "2026-12-30",
      "morning_g": 105.0,
-     "evening_g": 156.0,
+     "evening_g": 155.0,
      "gap_pct": 48.0
     }
    ]
@@ -436,9 +436,9 @@
    "rows": [
     {
      "month": "2025-12",
-     "days": 3,
-     "evening_worse": 3,
-     "typical_ratio": 1.11,
+     "days": 2,
+     "evening_worse": 2,
+     "typical_ratio": 1.2,
      "six_times": 0
     },
     {
@@ -520,9 +520,9 @@
     },
     {
      "month": "2026-12",
-     "days": 25,
-     "evening_worse": 18,
-     "typical_ratio": 1.04,
+     "days": 26,
+     "evening_worse": 19,
+     "typical_ratio": 1.05,
      "six_times": 0
     }
    ]
@@ -531,41 +531,41 @@
    "id": "cleaner-then-flat",
    "title": "The grid got cleaner fast, then stopped.",
    "status": "holds",
-   "text": "Average intensity fell 42% between the 12 months to December 2019 and December 2024. In the two years since, it has moved from 125 to 127 g/kWh.",
+   "text": "Average intensity fell 42% between the 12 months to December 2019 and December 2024. In the two years since, it has moved from 125 to 126 g/kWh.",
    "note": "National estimated actuals. Says what happened, not why.",
    "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d, avg(intensity_actual) AS g\n  FROM   national\n  WHERE  intensity_actual BETWEEN 1 AND 600\n  GROUP  BY 1 HAVING count(*) >= 46\n), year AS (\n  SELECT *, max(d) OVER () AS last, datesub('year', d, max(d) OVER ()) AS back\n  FROM   day\n)\nSELECT (last - to_years(back::INT))::DATE AS year_to,\n       round(avg(g)) AS g_per_kwh\nFROM   year\nGROUP  BY last, back HAVING count(*) > 340\nORDER  BY 1",
    "rows": [
     {
-     "year_to": "2019-12-29",
+     "year_to": "2019-12-30",
      "g_per_kwh": 214.0
     },
     {
-     "year_to": "2020-12-29",
+     "year_to": "2020-12-30",
      "g_per_kwh": 180.0
     },
     {
-     "year_to": "2021-12-29",
+     "year_to": "2021-12-30",
      "g_per_kwh": 188.0
     },
     {
-     "year_to": "2022-12-29",
+     "year_to": "2022-12-30",
      "g_per_kwh": 182.0
     },
     {
-     "year_to": "2023-12-29",
+     "year_to": "2023-12-30",
      "g_per_kwh": 152.0
     },
     {
-     "year_to": "2024-12-29",
+     "year_to": "2024-12-30",
      "g_per_kwh": 125.0
     },
     {
-     "year_to": "2025-12-29",
+     "year_to": "2025-12-30",
      "g_per_kwh": 129.0
     },
     {
-     "year_to": "2026-12-29",
-     "g_per_kwh": 127.0
+     "year_to": "2026-12-30",
+     "g_per_kwh": 126.0
     }
    ]
   },
@@ -634,12 +634,12 @@
    "rows": [
     {
      "changed_by_g": 1,
-     "half_hours": 1216,
+     "half_hours": 1226,
      "up_to_hours_old": 25
     },
     {
      "changed_by_g": 2,
-     "half_hours": 306,
+     "half_hours": 309,
      "up_to_hours_old": 25
     },
     {
@@ -816,10 +816,6 @@
   ]
  },
  "daily": [
-  {
-   "d": "2025-12-26",
-   "v": 113
-  },
   {
    "d": "2025-12-27",
    "v": 100
@@ -2275,6 +2271,10 @@
   {
    "d": "2026-12-29",
    "v": 50
+  },
+  {
+   "d": "2026-12-30",
+   "v": 60
   }
  ]
 }
