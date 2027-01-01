@@ -1,10 +1,10 @@
 {
- "run": "2026-12-31T06:26:58Z",
- "data_to": "2026-12-31T00:00:00Z",
+ "run": "2027-01-01T06:27:10Z",
+ "data_to": "2027-01-01T00:00:00Z",
  "tables": {
   "national": {
-   "rows": 151192,
-   "bytes": 1756145,
+   "rows": 151240,
+   "bytes": 1741593,
    "files": [
     {
      "path": "national/2018.parquet",
@@ -39,58 +39,14 @@
      "bytes": 200967
     },
     {
-     "path": "national/2026-01.parquet",
-     "bytes": 18464
-    },
-    {
-     "path": "national/2026-02.parquet",
-     "bytes": 16826
-    },
-    {
-     "path": "national/2026-03.parquet",
-     "bytes": 18416
-    },
-    {
-     "path": "national/2026-04.parquet",
-     "bytes": 17638
-    },
-    {
-     "path": "national/2026-05.parquet",
-     "bytes": 18180
-    },
-    {
-     "path": "national/2026-06.parquet",
-     "bytes": 17901
-    },
-    {
-     "path": "national/2026-07.parquet",
-     "bytes": 18361
-    },
-    {
-     "path": "national/2026-08.parquet",
-     "bytes": 18351
-    },
-    {
-     "path": "national/2026-09.parquet",
-     "bytes": 17757
-    },
-    {
-     "path": "national/2026-10.parquet",
-     "bytes": 18347
-    },
-    {
-     "path": "national/2026-11.parquet",
-     "bytes": 17876
-    },
-    {
-     "path": "national/2026-12.parquet",
-     "bytes": 16601
+     "path": "national/2026.parquet",
+     "bytes": 200166
     }
    ]
   },
   "regional": {
-   "rows": 2717388,
-   "bytes": 24836315,
+   "rows": 2718252,
+   "bytes": 24619209,
    "files": [
     {
      "path": "regional/2018.parquet",
@@ -125,58 +81,14 @@
      "bytes": 2652306
     },
     {
-     "path": "regional/2026-01.parquet",
-     "bytes": 231370
-    },
-    {
-     "path": "regional/2026-02.parquet",
-     "bytes": 210519
-    },
-    {
-     "path": "regional/2026-03.parquet",
-     "bytes": 234357
-    },
-    {
-     "path": "regional/2026-04.parquet",
-     "bytes": 235758
-    },
-    {
-     "path": "regional/2026-05.parquet",
-     "bytes": 244194
-    },
-    {
-     "path": "regional/2026-06.parquet",
-     "bytes": 238718
-    },
-    {
-     "path": "regional/2026-07.parquet",
-     "bytes": 248401
-    },
-    {
-     "path": "regional/2026-08.parquet",
-     "bytes": 244152
-    },
-    {
-     "path": "regional/2026-09.parquet",
-     "bytes": 225857
-    },
-    {
-     "path": "regional/2026-10.parquet",
-     "bytes": 230076
-    },
-    {
-     "path": "regional/2026-11.parquet",
-     "bytes": 218199
-    },
-    {
-     "path": "regional/2026-12.parquet",
-     "bytes": 189684
+     "path": "regional/2026.parquet",
+     "bytes": 2534179
     }
    ]
   },
   "south_wales": {
-   "rows": 150966,
-   "bytes": 2421935,
+   "rows": 151014,
+   "bytes": 2334523,
    "files": [
     {
      "path": "south_wales/2018.parquet",
@@ -211,62 +123,18 @@
      "bytes": 276810
     },
     {
-     "path": "south_wales/2026-01.parquet",
-     "bytes": 29865
-    },
-    {
-     "path": "south_wales/2026-02.parquet",
-     "bytes": 27863
-    },
-    {
-     "path": "south_wales/2026-03.parquet",
-     "bytes": 31514
-    },
-    {
-     "path": "south_wales/2026-04.parquet",
-     "bytes": 32308
-    },
-    {
-     "path": "south_wales/2026-05.parquet",
-     "bytes": 29904
-    },
-    {
-     "path": "south_wales/2026-06.parquet",
-     "bytes": 29053
-    },
-    {
-     "path": "south_wales/2026-07.parquet",
-     "bytes": 30803
-    },
-    {
-     "path": "south_wales/2026-08.parquet",
-     "bytes": 30245
-    },
-    {
-     "path": "south_wales/2026-09.parquet",
-     "bytes": 29485
-    },
-    {
-     "path": "south_wales/2026-10.parquet",
-     "bytes": 30233
-    },
-    {
-     "path": "south_wales/2026-11.parquet",
-     "bytes": 25127
-    },
-    {
-     "path": "south_wales/2026-12.parquet",
-     "bytes": 26222
+     "path": "south_wales/2026.parquet",
+     "bytes": 265210
     }
    ]
   },
   "revisions": {
-   "rows": 1688,
-   "bytes": 15605,
+   "rows": 1707,
+   "bytes": 15767,
    "files": [
     {
      "path": "revisions.parquet",
-     "bytes": 15605
+     "bytes": 15767
     }
    ]
   }
@@ -276,21 +144,21 @@
    "id": "national-unique",
    "label": "One national row per half-hour",
    "status": "pass",
-   "text": "151,192 rows, 0 duplicates",
+   "text": "151,240 rows, 0 duplicates",
    "sql": "SELECT count(*) AS rows,\n       count(*) - count(DISTINCT \"from\") AS duplicates,\n       duplicates = 0 AS ok\nFROM   national"
   },
   {
    "id": "regional-unique",
    "label": "One row per region per half-hour",
    "status": "pass",
-   "text": "2,717,388 rows, 0 duplicates",
+   "text": "2,718,252 rows, 0 duplicates",
    "sql": "SELECT count(*) AS rows,\n       count(*) - count(DISTINCT (\"from\", regionid)) AS duplicates,\n       duplicates = 0 AS ok\nFROM   regional"
   },
   {
    "id": "regions-complete",
    "label": "All 18 regions in every half-hour",
    "status": "pass",
-   "text": "150,966 half-hours, 0 incomplete",
+   "text": "151,014 half-hours, 0 incomplete",
    "sql": "WITH period AS (\n  SELECT \"from\", count(DISTINCT regionid) AS regions\n  FROM   regional GROUP BY 1\n)\nSELECT count(*) AS half_hours,\n       count(*) FILTER (regions <> 18) AS incomplete,\n       incomplete = 0 AS ok\nFROM   period"
   },
   {
@@ -311,7 +179,7 @@
    "id": "south-wales-copy",
    "label": "South Wales file matches region 7",
    "status": "pass",
-   "text": "150,966 rows, 0 different",
+   "text": "151,014 rows, 0 different",
    "sql": "WITH copy AS (\n  SELECT * FROM south_wales\n), original AS (\n  SELECT * EXCLUDE (regionid, shortname, dnoregion) FROM regional WHERE regionid = 7\n), difference AS (\n  (SELECT * FROM copy EXCEPT ALL SELECT * FROM original)\n  UNION ALL\n  (SELECT * FROM original EXCEPT ALL SELECT * FROM copy)\n)\nSELECT (SELECT count(*) FROM copy) AS rows,\n       count(*) AS different,\n       count(*) = 0 AS ok\nFROM   difference"
   },
   {
@@ -331,7 +199,7 @@
    "id": "manifest",
    "label": "Manifest matches the files",
    "status": "pass",
-   "text": "63 files, 0 that don’t match"
+   "text": "30 files, 0 that don’t match"
   },
   {
    "id": "nothing-lost",
@@ -343,7 +211,7 @@
    "id": "fresh",
    "label": "Freshness",
    "status": "pass",
-   "text": "data runs to 00:00 UTC on 31 December 2026"
+   "text": "data runs to 00:00 UTC on 1 January 2027"
   },
   {
    "id": "missing-half-hours",
@@ -377,49 +245,49 @@
    "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d,\n         avg(intensity_actual) FILTER (strftime(\"from\", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,\n         avg(intensity_actual) FILTER (strftime(\"from\", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening\n  FROM   national\n  WHERE  intensity_actual BETWEEN 1 AND 600\n  GROUP  BY 1 HAVING count(*) >= 46\n), year AS (\n  SELECT *, max(d) OVER () AS last, datesub('year', d, max(d) OVER ()) AS back\n  FROM   day\n)\nSELECT (last - to_years(back::INT))::DATE AS year_to,\n       round(avg(morning)) AS morning_g,\n       round(avg(evening)) AS evening_g,\n       round(100 * (avg(evening) / avg(morning) - 1)) AS gap_pct\nFROM   year\nGROUP  BY last, back HAVING count(*) > 340\nORDER  BY 1",
    "rows": [
     {
-     "year_to": "2019-12-30",
+     "year_to": "2019-12-31",
      "morning_g": 215.0,
      "evening_g": 243.0,
      "gap_pct": 13.0
     },
     {
-     "year_to": "2020-12-30",
+     "year_to": "2020-12-31",
      "morning_g": 178.0,
      "evening_g": 209.0,
      "gap_pct": 18.0
     },
     {
-     "year_to": "2021-12-30",
+     "year_to": "2021-12-31",
      "morning_g": 188.0,
      "evening_g": 213.0,
      "gap_pct": 13.0
     },
     {
-     "year_to": "2022-12-30",
+     "year_to": "2022-12-31",
      "morning_g": 174.0,
      "evening_g": 203.0,
      "gap_pct": 16.0
     },
     {
-     "year_to": "2023-12-30",
+     "year_to": "2023-12-31",
      "morning_g": 142.0,
      "evening_g": 176.0,
      "gap_pct": 24.0
     },
     {
-     "year_to": "2024-12-30",
+     "year_to": "2024-12-31",
      "morning_g": 118.0,
      "evening_g": 153.0,
      "gap_pct": 29.0
     },
     {
-     "year_to": "2025-12-30",
+     "year_to": "2025-12-31",
      "morning_g": 115.0,
      "evening_g": 159.0,
      "gap_pct": 39.0
     },
     {
-     "year_to": "2026-12-30",
+     "year_to": "2026-12-31",
      "morning_g": 105.0,
      "evening_g": 155.0,
      "gap_pct": 48.0
@@ -436,9 +304,9 @@
    "rows": [
     {
      "month": "2025-12",
-     "days": 2,
-     "evening_worse": 2,
-     "typical_ratio": 1.2,
+     "days": 1,
+     "evening_worse": 1,
+     "typical_ratio": 1.3,
      "six_times": 0
     },
     {
@@ -520,9 +388,9 @@
     },
     {
      "month": "2026-12",
-     "days": 26,
-     "evening_worse": 19,
-     "typical_ratio": 1.05,
+     "days": 27,
+     "evening_worse": 20,
+     "typical_ratio": 1.06,
      "six_times": 0
     }
    ]
@@ -536,35 +404,35 @@
    "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d, avg(intensity_actual) AS g\n  FROM   national\n  WHERE  intensity_actual BETWEEN 1 AND 600\n  GROUP  BY 1 HAVING count(*) >= 46\n), year AS (\n  SELECT *, max(d) OVER () AS last, datesub('year', d, max(d) OVER ()) AS back\n  FROM   day\n)\nSELECT (last - to_years(back::INT))::DATE AS year_to,\n       round(avg(g)) AS g_per_kwh\nFROM   year\nGROUP  BY last, back HAVING count(*) > 340\nORDER  BY 1",
    "rows": [
     {
-     "year_to": "2019-12-30",
+     "year_to": "2019-12-31",
      "g_per_kwh": 214.0
     },
     {
-     "year_to": "2020-12-30",
+     "year_to": "2020-12-31",
      "g_per_kwh": 180.0
     },
     {
-     "year_to": "2021-12-30",
-     "g_per_kwh": 188.0
+     "year_to": "2021-12-31",
+     "g_per_kwh": 187.0
     },
     {
-     "year_to": "2022-12-30",
+     "year_to": "2022-12-31",
      "g_per_kwh": 182.0
     },
     {
-     "year_to": "2023-12-30",
+     "year_to": "2023-12-31",
      "g_per_kwh": 152.0
     },
     {
-     "year_to": "2024-12-30",
+     "year_to": "2024-12-31",
      "g_per_kwh": 125.0
     },
     {
-     "year_to": "2025-12-30",
+     "year_to": "2025-12-31",
      "g_per_kwh": 129.0
     },
     {
-     "year_to": "2026-12-30",
+     "year_to": "2026-12-31",
      "g_per_kwh": 126.0
     }
    ]
@@ -634,17 +502,17 @@
    "rows": [
     {
      "changed_by_g": 1,
-     "half_hours": 1226,
+     "half_hours": 1243,
      "up_to_hours_old": 25
     },
     {
      "changed_by_g": 2,
-     "half_hours": 309,
+     "half_hours": 310,
      "up_to_hours_old": 25
     },
     {
      "changed_by_g": 3,
-     "half_hours": 111,
+     "half_hours": 112,
      "up_to_hours_old": 25
     },
     {
@@ -816,10 +684,6 @@
   ]
  },
  "daily": [
-  {
-   "d": "2025-12-27",
-   "v": 100
-  },
   {
    "d": "2025-12-28",
    "v": 178
@@ -2275,6 +2139,10 @@
   {
    "d": "2026-12-30",
    "v": 60
+  },
+  {
+   "d": "2026-12-31",
+   "v": 55
   }
  ]
 }
