@@ -1,10 +1,10 @@
 {
- "run": "2027-01-01T06:27:10Z",
- "data_to": "2027-01-01T00:00:00Z",
+ "run": "2027-01-02T06:23:34Z",
+ "data_to": "2027-01-02T00:00:00Z",
  "tables": {
   "national": {
-   "rows": 151240,
-   "bytes": 1741593,
+   "rows": 151288,
+   "bytes": 1744019,
    "files": [
     {
      "path": "national/2018.parquet",
@@ -41,12 +41,16 @@
     {
      "path": "national/2026.parquet",
      "bytes": 200166
+    },
+    {
+     "path": "national/2027-01.parquet",
+     "bytes": 2426
     }
    ]
   },
   "regional": {
-   "rows": 2718252,
-   "bytes": 24619209,
+   "rows": 2719116,
+   "bytes": 24636833,
    "files": [
     {
      "path": "regional/2018.parquet",
@@ -82,13 +86,17 @@
     },
     {
      "path": "regional/2026.parquet",
-     "bytes": 2534179
+     "bytes": 2534150
+    },
+    {
+     "path": "regional/2027-01.parquet",
+     "bytes": 17653
     }
    ]
   },
   "south_wales": {
-   "rows": 151014,
-   "bytes": 2334523,
+   "rows": 151062,
+   "bytes": 2339699,
    "files": [
     {
      "path": "south_wales/2018.parquet",
@@ -125,16 +133,20 @@
     {
      "path": "south_wales/2026.parquet",
      "bytes": 265210
+    },
+    {
+     "path": "south_wales/2027-01.parquet",
+     "bytes": 5176
     }
    ]
   },
   "revisions": {
-   "rows": 1707,
-   "bytes": 15767,
+   "rows": 1724,
+   "bytes": 15890,
    "files": [
     {
      "path": "revisions.parquet",
-     "bytes": 15767
+     "bytes": 15890
     }
    ]
   }
@@ -144,21 +156,21 @@
    "id": "national-unique",
    "label": "One national row per half-hour",
    "status": "pass",
-   "text": "151,240 rows, 0 duplicates",
+   "text": "151,288 rows, 0 duplicates",
    "sql": "SELECT count(*) AS rows,\n       count(*) - count(DISTINCT \"from\") AS duplicates,\n       duplicates = 0 AS ok\nFROM   national"
   },
   {
    "id": "regional-unique",
    "label": "One row per region per half-hour",
    "status": "pass",
-   "text": "2,718,252 rows, 0 duplicates",
+   "text": "2,719,116 rows, 0 duplicates",
    "sql": "SELECT count(*) AS rows,\n       count(*) - count(DISTINCT (\"from\", regionid)) AS duplicates,\n       duplicates = 0 AS ok\nFROM   regional"
   },
   {
    "id": "regions-complete",
    "label": "All 18 regions in every half-hour",
    "status": "pass",
-   "text": "151,014 half-hours, 0 incomplete",
+   "text": "151,062 half-hours, 0 incomplete",
    "sql": "WITH period AS (\n  SELECT \"from\", count(DISTINCT regionid) AS regions\n  FROM   regional GROUP BY 1\n)\nSELECT count(*) AS half_hours,\n       count(*) FILTER (regions <> 18) AS incomplete,\n       incomplete = 0 AS ok\nFROM   period"
   },
   {
@@ -179,7 +191,7 @@
    "id": "south-wales-copy",
    "label": "South Wales file matches region 7",
    "status": "pass",
-   "text": "151,014 rows, 0 different",
+   "text": "151,062 rows, 0 different",
    "sql": "WITH copy AS (\n  SELECT * FROM south_wales\n), original AS (\n  SELECT * EXCLUDE (regionid, shortname, dnoregion) FROM regional WHERE regionid = 7\n), difference AS (\n  (SELECT * FROM copy EXCEPT ALL SELECT * FROM original)\n  UNION ALL\n  (SELECT * FROM original EXCEPT ALL SELECT * FROM copy)\n)\nSELECT (SELECT count(*) FROM copy) AS rows,\n       count(*) AS different,\n       count(*) = 0 AS ok\nFROM   difference"
   },
   {
@@ -199,7 +211,7 @@
    "id": "manifest",
    "label": "Manifest matches the files",
    "status": "pass",
-   "text": "30 files, 0 that don’t match"
+   "text": "33 files, 0 that don’t match"
   },
   {
    "id": "nothing-lost",
@@ -211,7 +223,7 @@
    "id": "fresh",
    "label": "Freshness",
    "status": "pass",
-   "text": "data runs to 00:00 UTC on 1 January 2027"
+   "text": "data runs to 00:00 UTC on 2 January 2027"
   },
   {
    "id": "missing-half-hours",
@@ -240,54 +252,54 @@
    "id": "timing",
    "title": "When you use electricity matters more than it did.",
    "status": "holds",
-   "text": "In the 12 months to December 2019, Britain’s evening peak was 13% dirtier than late morning. In the 12 months to December 2026, it was 48% dirtier.",
+   "text": "In the 12 months to January 2020, Britain’s evening peak was 13% dirtier than late morning. In the 12 months to January 2027, it was 48% dirtier.",
    "note": "National estimated actuals, 16:30–19:30 against 09:00–12:00 UTC. An average, not the effect of adding a load.",
    "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d,\n         avg(intensity_actual) FILTER (strftime(\"from\", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,\n         avg(intensity_actual) FILTER (strftime(\"from\", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening\n  FROM   national\n  WHERE  intensity_actual BETWEEN 1 AND 600\n  GROUP  BY 1 HAVING count(*) >= 46\n), year AS (\n  SELECT *, max(d) OVER () AS last, datesub('year', d, max(d) OVER ()) AS back\n  FROM   day\n)\nSELECT (last - to_years(back::INT))::DATE AS year_to,\n       round(avg(morning)) AS morning_g,\n       round(avg(evening)) AS evening_g,\n       round(100 * (avg(evening) / avg(morning) - 1)) AS gap_pct\nFROM   year\nGROUP  BY last, back HAVING count(*) > 340\nORDER  BY 1",
    "rows": [
     {
-     "year_to": "2019-12-31",
+     "year_to": "2020-01-01",
      "morning_g": 215.0,
-     "evening_g": 243.0,
+     "evening_g": 242.0,
      "gap_pct": 13.0
     },
     {
-     "year_to": "2020-12-31",
+     "year_to": "2021-01-01",
      "morning_g": 178.0,
      "evening_g": 209.0,
      "gap_pct": 18.0
     },
     {
-     "year_to": "2021-12-31",
-     "morning_g": 188.0,
-     "evening_g": 213.0,
+     "year_to": "2022-01-01",
+     "morning_g": 187.0,
+     "evening_g": 212.0,
      "gap_pct": 13.0
     },
     {
-     "year_to": "2022-12-31",
+     "year_to": "2023-01-01",
      "morning_g": 174.0,
      "evening_g": 203.0,
      "gap_pct": 16.0
     },
     {
-     "year_to": "2023-12-31",
+     "year_to": "2024-01-01",
      "morning_g": 142.0,
-     "evening_g": 176.0,
+     "evening_g": 175.0,
      "gap_pct": 24.0
     },
     {
-     "year_to": "2024-12-31",
+     "year_to": "2025-01-01",
      "morning_g": 118.0,
      "evening_g": 153.0,
      "gap_pct": 29.0
     },
     {
-     "year_to": "2025-12-31",
+     "year_to": "2026-01-01",
      "morning_g": 115.0,
      "evening_g": 159.0,
      "gap_pct": 39.0
     },
     {
-     "year_to": "2026-12-31",
+     "year_to": "2027-01-01",
      "morning_g": 105.0,
      "evening_g": 155.0,
      "gap_pct": 48.0
@@ -302,13 +314,6 @@
    "note": "Regional forecasts for region 7; NESO publishes no regional actuals. Notebook sheet 02 first claimed 6 times, from one day.",
    "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d,\n         avg(intensity_forecast) FILTER (strftime(\"from\", '%H:%M') BETWEEN '09:00' AND '12:00') AS morning,\n         avg(intensity_forecast) FILTER (strftime(\"from\", '%H:%M') BETWEEN '16:30' AND '19:30') AS evening,\n         count(*) AS half_hours\n  FROM   south_wales\n  WHERE  \"from\" >= (SELECT max(\"from\")::DATE FROM south_wales) - INTERVAL 365 DAY\n  GROUP  BY 1\n)\nSELECT strftime(d, '%Y-%m') AS month,\n       count(*) AS days,\n       count(*) FILTER (evening > morning) AS evening_worse,\n       round(median(evening / morning), 2) AS typical_ratio,\n       count(*) FILTER (evening >= 6 * morning) AS six_times\nFROM   day\nWHERE  half_hours = 48\nGROUP  BY 1 ORDER BY 1",
    "rows": [
-    {
-     "month": "2025-12",
-     "days": 1,
-     "evening_worse": 1,
-     "typical_ratio": 1.3,
-     "six_times": 0
-    },
     {
      "month": "2026-01",
      "days": 31,
@@ -392,6 +397,13 @@
      "evening_worse": 20,
      "typical_ratio": 1.06,
      "six_times": 0
+    },
+    {
+     "month": "2027-01",
+     "days": 1,
+     "evening_worse": 1,
+     "typical_ratio": 1.6,
+     "six_times": 0
     }
    ]
   },
@@ -399,40 +411,40 @@
    "id": "cleaner-then-flat",
    "title": "The grid got cleaner fast, then stopped.",
    "status": "holds",
-   "text": "Average intensity fell 42% between the 12 months to December 2019 and December 2024. In the two years since, it has moved from 125 to 126 g/kWh.",
+   "text": "Average intensity fell 42% between the 12 months to January 2020 and January 2025. In the two years since, it has moved from 125 to 126 g/kWh.",
    "note": "National estimated actuals. Says what happened, not why.",
    "sql": "WITH day AS (\n  SELECT \"from\"::DATE AS d, avg(intensity_actual) AS g\n  FROM   national\n  WHERE  intensity_actual BETWEEN 1 AND 600\n  GROUP  BY 1 HAVING count(*) >= 46\n), year AS (\n  SELECT *, max(d) OVER () AS last, datesub('year', d, max(d) OVER ()) AS back\n  FROM   day\n)\nSELECT (last - to_years(back::INT))::DATE AS year_to,\n       round(avg(g)) AS g_per_kwh\nFROM   year\nGROUP  BY last, back HAVING count(*) > 340\nORDER  BY 1",
    "rows": [
     {
-     "year_to": "2019-12-31",
+     "year_to": "2020-01-01",
      "g_per_kwh": 214.0
     },
     {
-     "year_to": "2020-12-31",
+     "year_to": "2021-01-01",
      "g_per_kwh": 180.0
     },
     {
-     "year_to": "2021-12-31",
+     "year_to": "2022-01-01",
      "g_per_kwh": 187.0
     },
     {
-     "year_to": "2022-12-31",
+     "year_to": "2023-01-01",
      "g_per_kwh": 182.0
     },
     {
-     "year_to": "2023-12-31",
+     "year_to": "2024-01-01",
      "g_per_kwh": 152.0
     },
     {
-     "year_to": "2024-12-31",
+     "year_to": "2025-01-01",
      "g_per_kwh": 125.0
     },
     {
-     "year_to": "2025-12-31",
+     "year_to": "2026-01-01",
      "g_per_kwh": 129.0
     },
     {
-     "year_to": "2026-12-31",
+     "year_to": "2027-01-01",
      "g_per_kwh": 126.0
     }
    ]
@@ -502,12 +514,12 @@
    "rows": [
     {
      "changed_by_g": 1,
-     "half_hours": 1243,
+     "half_hours": 1257,
      "up_to_hours_old": 25
     },
     {
      "changed_by_g": 2,
-     "half_hours": 310,
+     "half_hours": 313,
      "up_to_hours_old": 25
     },
     {
@@ -684,10 +696,6 @@
   ]
  },
  "daily": [
-  {
-   "d": "2025-12-28",
-   "v": 178
-  },
   {
    "d": "2025-12-29",
    "v": 179
@@ -2143,6 +2151,10 @@
   {
    "d": "2026-12-31",
    "v": 55
+  },
+  {
+   "d": "2027-01-01",
+   "v": 108
   }
  ]
 }
